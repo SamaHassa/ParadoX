@@ -5,7 +5,7 @@ import networkx as nx
 import matplotlib.pyplot as plt
 
 BASE_DIR = Path(__file__).resolve().parent
-WORKBOOK = BASE_DIR / "PARADOX_X_Synthetic_BOM_Matrix.xlsx"
+WORKBOOK = BASE_DIR.parent / "data" / "PARADOX_X_Factory_Data.xlsx"
 OUTPUT_GRAPH = BASE_DIR / "paradox_x_dependency_graph.graphml"
 OUTPUT_IMAGE = BASE_DIR / "paradox_x_dependency_graph.png"
 

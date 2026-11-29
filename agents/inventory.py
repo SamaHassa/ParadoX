@@ -106,7 +106,7 @@ def build_inventory_task(agent: Agent, material_id: str) -> Task:
 
 
 if __name__ == "__main__":
-    from shared.formatter import build_formatter_agent, build_format_task
+    from shared.formatter import build_formatter_agent, build_format_task, parse_position
     from shared.tools import check_position
 
     agent = build_inventory_agent()
@@ -115,7 +115,7 @@ if __name__ == "__main__":
     fmt_task = build_format_task(formatter, task, "inventory")
 
     result = Crew(agents=[agent, formatter], tasks=[task, fmt_task]).kickoff()
-    position: Position = result.pydantic  # output of the LAST task (the Formatter)
+    position: Position = parse_position(result.raw)  # Formatter's JSON text -> Position (Python)
     print(position.model_dump_json(indent=2))
     print("Total allocated:", sum(line.units for line in position.allocation))
     print("Problems:", check_position(position, "MAT-009", 17800))

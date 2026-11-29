@@ -6,7 +6,7 @@ from shared.data import sheet
 from shared.llm import get_llm
 from shared.schemas import Position
 from shared.tools import orders_needing
-
+from shared.formatter import build_formatter_agent, build_format_task, parse_with_retry
 
 def gap_after_incoming(material_id: str) -> int:
     """Units still missing after stock on hand and all incoming shipments (plain Python helper, not a tool)."""
@@ -104,7 +104,7 @@ def build_supplier_agent() -> Agent:
             "to split an order across suppliers to reduce risk. You trust numbers from your tools, never guesses."
         ),
         tools=[get_suppliers, get_incoming, compare_suppliers],
-        llm=get_llm("groq"),
+        llm=get_llm("medium"),
         max_iter=8,
         max_execution_time=180,
         verbose=True,
@@ -150,7 +150,7 @@ def check_supplier_actions(position, material_id: str) -> list[str]:
 
 
 if __name__ == "__main__":
-    from shared.formatter import build_formatter_agent, build_format_task, parse_position
+    
 
     agent = build_supplier_agent()
     task = build_supplier_task(agent, "MAT-009")
@@ -158,7 +158,7 @@ if __name__ == "__main__":
     fmt_task = build_format_task(formatter, task, "supplier")
 
     result = Crew(agents=[agent, formatter], tasks=[task, fmt_task]).kickoff()
-    position: Position = parse_position(result.raw)  # Formatter's JSON text -> Position (Python)
+    position: Position = parse_with_retry(result, formatter, "supplier")
     print(position.model_dump_json(indent=2))
     print("Gap was:", gap_after_incoming("MAT-009"))
     print("Total ordered:", sum(a.qty for a in position.supplier_actions))

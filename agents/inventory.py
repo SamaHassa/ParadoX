@@ -6,7 +6,7 @@ from shared.data import sheet
 from shared.llm import get_llm
 from shared.schemas import Position
 from shared.tools import make_get_orders, orders_needing
-
+from shared.formatter import build_formatter_agent, build_format_task, parse_with_retry
 
 # ---------- tools (Python does the math) ----------
 @tool("get_stock")
@@ -79,7 +79,7 @@ def build_inventory_agent() -> Agent:
             "so you are careful and you always protect the safety buffer. You trust numbers from your tools, never guesses."
         ),
         tools=[get_stock, calc_shortage, get_affected_products, make_get_orders("due_date")],
-        llm=get_llm("groq"),
+        llm=get_llm("large"),
         max_iter=8,
         max_execution_time=180,
         verbose=True,
@@ -106,7 +106,7 @@ def build_inventory_task(agent: Agent, material_id: str) -> Task:
 
 
 if __name__ == "__main__":
-    from shared.formatter import build_formatter_agent, build_format_task, parse_position
+    from shared.formatter import build_formatter_agent, build_format_task
     from shared.tools import check_position
 
     agent = build_inventory_agent()
@@ -115,7 +115,7 @@ if __name__ == "__main__":
     fmt_task = build_format_task(formatter, task, "inventory")
 
     result = Crew(agents=[agent, formatter], tasks=[task, fmt_task]).kickoff()
-    position: Position = parse_position(result.raw)  # Formatter's JSON text -> Position (Python)
+    position: Position = parse_with_retry(result, formatter, "inventory")
     print(position.model_dump_json(indent=2))
     print("Total allocated:", sum(line.units for line in position.allocation))
     print("Problems:", check_position(position, "MAT-009", 17800))

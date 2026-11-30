@@ -1,0 +1,832 @@
+<?xml version='1.0' encoding='utf-8'?>
+<graphml xmlns="http://graphml.graphdrawing.org/xmlns" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://graphml.graphdrawing.org/xmlns http://graphml.graphdrawing.org/xmlns/1.0/graphml.xsd"><key id="d6" for="edge" attr.name="unit" attr.type="string"/>
+<key id="d5" for="edge" attr.name="required_qty_per_product_unit" attr.type="double"/>
+<key id="d4" for="node" attr.name="category" attr.type="string"/>
+<key id="d3" for="node" attr.name="unit" attr.type="string"/>
+<key id="d2" for="node" attr.name="name" attr.type="string"/>
+<key id="d1" for="node" attr.name="node_type" attr.type="string"/>
+<key id="d0" for="graph" attr.name="name" attr.type="string"/>
+<graph edgedefault="directed"><data key="d0">PARADOX X Product-Material Dependency Graph</data>
+<node id="MAT-001">
+  <data key="d1">material</data>
+  <data key="d2">Aluminum</data>
+  <data key="d3">kg</data>
+</node>
+<node id="MAT-002">
+  <data key="d1">material</data>
+  <data key="d2">Copper</data>
+  <data key="d3">kg</data>
+</node>
+<node id="MAT-003">
+  <data key="d1">material</data>
+  <data key="d2">ABS Plastic</data>
+  <data key="d3">kg</data>
+</node>
+<node id="MAT-004">
+  <data key="d1">material</data>
+  <data key="d2">Steel</data>
+  <data key="d3">kg</data>
+</node>
+<node id="MAT-005">
+  <data key="d1">material</data>
+  <data key="d2">Glass</data>
+  <data key="d3">kg</data>
+</node>
+<node id="MAT-006">
+  <data key="d1">material</data>
+  <data key="d2">Printed Circuit Board</data>
+  <data key="d3">pieces</data>
+</node>
+<node id="MAT-007">
+  <data key="d1">material</data>
+  <data key="d2">Display Panel</data>
+  <data key="d3">pieces</data>
+</node>
+<node id="MAT-008">
+  <data key="d1">material</data>
+  <data key="d2">Lithium Battery Cell</data>
+  <data key="d3">pieces</data>
+</node>
+<node id="MAT-009">
+  <data key="d1">material</data>
+  <data key="d2">Semiconductor Chip</data>
+  <data key="d3">pieces</data>
+</node>
+<node id="MAT-010">
+  <data key="d1">material</data>
+  <data key="d2">Rubber</data>
+  <data key="d3">kg</data>
+</node>
+<node id="MAT-011">
+  <data key="d1">material</data>
+  <data key="d2">Insulation Foam</data>
+  <data key="d3">kg</data>
+</node>
+<node id="MAT-012">
+  <data key="d1">material</data>
+  <data key="d2">Electric Motor</data>
+  <data key="d3">pieces</data>
+</node>
+<node id="PROD-001">
+  <data key="d1">product</data>
+  <data key="d2">Flagship Smartphone</data>
+  <data key="d4">Mobile &amp; Wearables</data>
+</node>
+<node id="PROD-002">
+  <data key="d1">product</data>
+  <data key="d2">Mid-range Smartphone</data>
+  <data key="d4">Mobile &amp; Wearables</data>
+</node>
+<node id="PROD-003">
+  <data key="d1">product</data>
+  <data key="d2">Foldable Smartphone</data>
+  <data key="d4">Mobile &amp; Wearables</data>
+</node>
+<node id="PROD-004">
+  <data key="d1">product</data>
+  <data key="d2">Standard Tablet</data>
+  <data key="d4">Mobile &amp; Wearables</data>
+</node>
+<node id="PROD-005">
+  <data key="d1">product</data>
+  <data key="d2">Premium Tablet</data>
+  <data key="d4">Mobile &amp; Wearables</data>
+</node>
+<node id="PROD-006">
+  <data key="d1">product</data>
+  <data key="d2">Ultrabook Laptop</data>
+  <data key="d4">Computing</data>
+</node>
+<node id="PROD-007">
+  <data key="d1">product</data>
+  <data key="d2">Performance Laptop</data>
+  <data key="d4">Computing</data>
+</node>
+<node id="PROD-008">
+  <data key="d1">product</data>
+  <data key="d2">LED Smart TV</data>
+  <data key="d4">Display &amp; Entertainment</data>
+</node>
+<node id="PROD-009">
+  <data key="d1">product</data>
+  <data key="d2">OLED Smart TV</data>
+  <data key="d4">Display &amp; Entertainment</data>
+</node>
+<node id="PROD-010">
+  <data key="d1">product</data>
+  <data key="d2">Gaming Monitor</data>
+  <data key="d4">Display &amp; Entertainment</data>
+</node>
+<node id="PROD-011">
+  <data key="d1">product</data>
+  <data key="d2">Soundbar</data>
+  <data key="d4">Display &amp; Entertainment</data>
+</node>
+<node id="PROD-012">
+  <data key="d1">product</data>
+  <data key="d2">Refrigerator</data>
+  <data key="d4">Home Appliances</data>
+</node>
+<node id="PROD-013">
+  <data key="d1">product</data>
+  <data key="d2">Washing Machine</data>
+  <data key="d4">Home Appliances</data>
+</node>
+<node id="PROD-014">
+  <data key="d1">product</data>
+  <data key="d2">Clothes Dryer</data>
+  <data key="d4">Home Appliances</data>
+</node>
+<node id="PROD-015">
+  <data key="d1">product</data>
+  <data key="d2">Air Conditioner</data>
+  <data key="d4">Home Appliances</data>
+</node>
+<node id="PROD-016">
+  <data key="d1">product</data>
+  <data key="d2">Microwave Oven</data>
+  <data key="d4">Home Appliances</data>
+</node>
+<node id="PROD-017">
+  <data key="d1">product</data>
+  <data key="d2">Vacuum Cleaner</data>
+  <data key="d4">Home Appliances</data>
+</node>
+<node id="PROD-018">
+  <data key="d1">product</data>
+  <data key="d2">Dishwasher</data>
+  <data key="d4">Home Appliances</data>
+</node>
+<edge source="MAT-001" target="PROD-001">
+  <data key="d5">0.12</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-002">
+  <data key="d5">0.1</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-003">
+  <data key="d5">0.18</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-004">
+  <data key="d5">0.22</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-005">
+  <data key="d5">0.3</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-006">
+  <data key="d5">0.65</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-007">
+  <data key="d5">0.9</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-008">
+  <data key="d5">1.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-009">
+  <data key="d5">1.4</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-010">
+  <data key="d5">0.85</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-011">
+  <data key="d5">0.35</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-012">
+  <data key="d5">2.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-013">
+  <data key="d5">1.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-014">
+  <data key="d5">1.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-015">
+  <data key="d5">1.5</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-016">
+  <data key="d5">0.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-017">
+  <data key="d5">0.25</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-001" target="PROD-018">
+  <data key="d5">0.8</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-001">
+  <data key="d5">0.04</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-002">
+  <data key="d5">0.035</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-003">
+  <data key="d5">0.05</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-004">
+  <data key="d5">0.06</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-005">
+  <data key="d5">0.08</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-006">
+  <data key="d5">0.12</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-007">
+  <data key="d5">0.18</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-008">
+  <data key="d5">0.25</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-009">
+  <data key="d5">0.3</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-010">
+  <data key="d5">0.16</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-011">
+  <data key="d5">0.12</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-012">
+  <data key="d5">1.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-013">
+  <data key="d5">0.8</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-014">
+  <data key="d5">0.9</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-015">
+  <data key="d5">1.8</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-016">
+  <data key="d5">0.35</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-017">
+  <data key="d5">0.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-002" target="PROD-018">
+  <data key="d5">0.7</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-001">
+  <data key="d5">0.08</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-002">
+  <data key="d5">0.1</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-003">
+  <data key="d5">0.12</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-004">
+  <data key="d5">0.12</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-005">
+  <data key="d5">0.14</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-006">
+  <data key="d5">0.18</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-007">
+  <data key="d5">0.22</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-008">
+  <data key="d5">0.8</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-009">
+  <data key="d5">0.85</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-010">
+  <data key="d5">0.25</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-011">
+  <data key="d5">0.45</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-012">
+  <data key="d5">3.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-013">
+  <data key="d5">2.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-014">
+  <data key="d5">2.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-015">
+  <data key="d5">2.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-016">
+  <data key="d5">1.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-017">
+  <data key="d5">1.5</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-003" target="PROD-018">
+  <data key="d5">2.5</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-001">
+  <data key="d5">0.02</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-002">
+  <data key="d5">0.02</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-003">
+  <data key="d5">0.03</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-004">
+  <data key="d5">0.03</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-005">
+  <data key="d5">0.04</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-006">
+  <data key="d5">0.05</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-007">
+  <data key="d5">0.08</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-008">
+  <data key="d5">1.5</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-009">
+  <data key="d5">1.6</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-010">
+  <data key="d5">0.25</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-011">
+  <data key="d5">0.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-012">
+  <data key="d5">25.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-013">
+  <data key="d5">18.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-014">
+  <data key="d5">16.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-015">
+  <data key="d5">8.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-016">
+  <data key="d5">4.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-017">
+  <data key="d5">1.5</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-004" target="PROD-018">
+  <data key="d5">12.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-001">
+  <data key="d5">0.08</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-002">
+  <data key="d5">0.06</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-003">
+  <data key="d5">0.1</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-004">
+  <data key="d5">0.18</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-005">
+  <data key="d5">0.22</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-006">
+  <data key="d5">0.12</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-007">
+  <data key="d5">0.15</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-008">
+  <data key="d5">3.5</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-009">
+  <data key="d5">3.8</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-010">
+  <data key="d5">1.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-011">
+  <data key="d5">0.1</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-012">
+  <data key="d5">0.5</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-013">
+  <data key="d5">0.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-014">
+  <data key="d5">0.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-015">
+  <data key="d5">0.3</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-016">
+  <data key="d5">0.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-017">
+  <data key="d5">0.1</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-005" target="PROD-018">
+  <data key="d5">0.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-006" target="PROD-001">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-002">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-003">
+  <data key="d5">3.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-004">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-005">
+  <data key="d5">3.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-006">
+  <data key="d5">3.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-007">
+  <data key="d5">4.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-008">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-009">
+  <data key="d5">3.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-010">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-011">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-012">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-013">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-014">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-015">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-016">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-017">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-006" target="PROD-018">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-007" target="PROD-001">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-007" target="PROD-002">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-007" target="PROD-003">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-007" target="PROD-004">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-007" target="PROD-005">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-007" target="PROD-006">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-007" target="PROD-007">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-007" target="PROD-008">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-007" target="PROD-009">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-007" target="PROD-010">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-008" target="PROD-001">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-008" target="PROD-002">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-008" target="PROD-003">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-008" target="PROD-004">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-008" target="PROD-005">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-008" target="PROD-006">
+  <data key="d5">3.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-008" target="PROD-007">
+  <data key="d5">4.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-001">
+  <data key="d5">4.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-002">
+  <data key="d5">3.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-003">
+  <data key="d5">5.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-004">
+  <data key="d5">4.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-005">
+  <data key="d5">5.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-006">
+  <data key="d5">5.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-007">
+  <data key="d5">7.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-008">
+  <data key="d5">3.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-009">
+  <data key="d5">4.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-010">
+  <data key="d5">4.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-011">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-012">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-013">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-014">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-015">
+  <data key="d5">3.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-016">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-017">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-009" target="PROD-018">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-010" target="PROD-008">
+  <data key="d5">0.1</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-010" target="PROD-009">
+  <data key="d5">0.1</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-010" target="PROD-010">
+  <data key="d5">0.05</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-010" target="PROD-011">
+  <data key="d5">0.1</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-010" target="PROD-012">
+  <data key="d5">0.3</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-010" target="PROD-013">
+  <data key="d5">0.6</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-010" target="PROD-014">
+  <data key="d5">0.5</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-010" target="PROD-015">
+  <data key="d5">0.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-010" target="PROD-016">
+  <data key="d5">0.1</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-010" target="PROD-017">
+  <data key="d5">0.3</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-010" target="PROD-018">
+  <data key="d5">0.5</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-011" target="PROD-008">
+  <data key="d5">0.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-011" target="PROD-009">
+  <data key="d5">0.2</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-011" target="PROD-012">
+  <data key="d5">4.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-011" target="PROD-013">
+  <data key="d5">1.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-011" target="PROD-014">
+  <data key="d5">1.5</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-011" target="PROD-015">
+  <data key="d5">2.0</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-011" target="PROD-016">
+  <data key="d5">0.3</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-011" target="PROD-018">
+  <data key="d5">0.8</data>
+  <data key="d6">kg</data>
+</edge>
+<edge source="MAT-012" target="PROD-012">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-012" target="PROD-013">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-012" target="PROD-014">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-012" target="PROD-015">
+  <data key="d5">2.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-012" target="PROD-017">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+<edge source="MAT-012" target="PROD-018">
+  <data key="d5">1.0</data>
+  <data key="d6">pieces</data>
+</edge>
+</graph></graphml>

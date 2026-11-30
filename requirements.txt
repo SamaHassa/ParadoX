@@ -1,4 +1,6 @@
 crewai[litellm]
 pandas
 openpyxl
-python
+python-dotenv
+ortools
+networkx

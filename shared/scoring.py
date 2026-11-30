@@ -38,19 +38,21 @@ def _arrivals(material_id: str, position: Position) -> list[list[int]]:
                   & (ships["Status"].str.lower() != "received")]
     batches = [[int(r["ETA (day)"]), int(r["Qty"])] for _, r in ships.iterrows()]
 
-    lead = sheet("Suppliers").set_index("Supplier ID")["Lead Time (days)"]
+    sup = sheet("Suppliers").set_index("Supplier ID")
     for action in position.supplier_actions:
-        if action.qty > 0 and action.supplier_id in lead.index:
-            batches.append([int(lead[action.supplier_id]), action.qty])
+        if action.qty > 0 and action.supplier_id in sup.index:
+            qty = min(action.qty, int(sup.loc[action.supplier_id, "Max Order Qty"]))  # 0 if the supplier is offline
+            if qty > 0:
+                batches.append([int(sup.loc[action.supplier_id, "Lead Time (days)"]), qty])
 
     return sorted(batches)
 
 
 def _supplier_cost(position: Position) -> int:
     """Fix 2: new chips are not free. qty x unit price for every new supplier order."""
-    price = sheet("Suppliers").set_index("Supplier ID")["Unit Price (USD)"]
-    return int(sum(a.qty * float(price[a.supplier_id])
-                   for a in position.supplier_actions if a.supplier_id in price.index))
+    sup = sheet("Suppliers").set_index("Supplier ID")
+    return int(sum(min(a.qty, int(sup.loc[a.supplier_id, "Max Order Qty"])) * float(sup.loc[a.supplier_id, "Unit Price (USD)"])
+                   for a in position.supplier_actions if a.supplier_id in sup.index))
 
 
 def score_plan(position: Position, plan_name: str) -> PlanScore:

@@ -2,6 +2,8 @@
 from typing import Literal
 from pydantic import BaseModel, Field
 
+from shared.log import LogEntry
+
 AgentName = Literal["inventory", "supplier", "production", "finance", "optimizer"]
 
 
@@ -53,4 +55,8 @@ class DecisionPackage(BaseModel):
     positions: list[Position] = Field(description="Round 1: what each agent proposed and why")
     votes: list[Vote] = Field(description="Round 2: which plan each agent backs, and objections")
     warnings: list[str] = Field(default_factory=list)
+    run_id: str = ""
+    trigger_event: dict | None = Field(default=None, description="b9: the event that caused this replan, if any")
+    replanned_from: str = Field(default="", description="b9: run_id of the decision this one replaces")
+    conversation: list[LogEntry] = Field(default_factory=list, description="b10: the whole meeting, in order")
     created_at: str

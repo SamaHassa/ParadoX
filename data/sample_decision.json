@@ -1109,7 +1109,7 @@
     {
       "agent": "inventory",
       "plan_name": "production_plan",
-      "reason": "5 late orders",
+      "reason": "5 late orders (lowest among plans with 3 unserved)",
       "objection": ""
     },
     {
@@ -1127,12 +1127,454 @@
     {
       "agent": "finance",
       "plan_name": "finance_plan",
-      "reason": "lowest lost profit USD 131250",
+      "reason": "finance_plan has the lowest lost profit USD (131250).",
       "objection": ""
     }
   ],
   "warnings": [
     "3 orders are not fully served inside the 14-day window."
   ],
-  "created_at": "2026-11-30T14:31:32+00:00"
+  "run_id": "07a151a1",
+  "trigger_event": null,
+  "replanned_from": "",
+  "conversation": [
+    {
+      "time": "2026-11-30T19:19:46+00:00",
+      "run_id": "07a151a1",
+      "round": "round1",
+      "speaker": "orchestrator",
+      "type": "event",
+      "message": "Meeting opened: shortage of MAT-009, strategy 'balanced'. Each agent proposes a plan.",
+      "data": {
+        "material_id": "MAT-009",
+        "strategy": "balanced"
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:46+00:00",
+      "run_id": "07a151a1",
+      "round": "round1",
+      "speaker": "inventory",
+      "type": "proposal",
+      "message": "- Usable stock = on‑hand 22 000 – safety 4 200 = 17 800 units.\n- Allocate to the highest‑priority, earliest‑due orders first, respecting the usable limit.\n- High‑priority orders (high or launch) are served in due‑date order until the 17 800 units are exhausted.\n- After fully satisfying ORD‑001, ORD‑011, ORD‑007, ORD‑008 and ORD‑009, 1 200 units remain, which are applied to ORD‑002 (partial fulfillment).\n- All remaining orders receive 0 units; they will rely on the incoming 20 000 units arriving later.",
+      "data": {
+        "allocation": [
+          {
+            "order_id": "ORD-001",
+            "units": 6000
+          },
+          {
+            "order_id": "ORD-011",
+            "units": 2000
+          },
+          {
+            "order_id": "ORD-007",
+            "units": 2500
+          },
+          {
+            "order_id": "ORD-008",
+            "units": 4000
+          },
+          {
+            "order_id": "ORD-009",
+            "units": 2100
+          },
+          {
+            "order_id": "ORD-002",
+            "units": 1200
+          },
+          {
+            "order_id": "ORD-003",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-014",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-012",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-017",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-010",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-006",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-019",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-015",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-005",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-018",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-004",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-013",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-020",
+            "units": 0
+          },
+          {
+            "order_id": "ORD-016",
+            "units": 0
+          }
+        ],
+        "supplier_actions": [],
+        "red_lines": [
+          "Never allocate more than the usable stock (17 800 units).",
+          "Do not dip into safety stock – the safety buffer of 4 200 units must remain untouched.",
+          "Do not propose new supplier shipments; that is the Supplier agent’s responsibility."
+        ],
+        "confidence": 0.97
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:46+00:00",
+      "run_id": "07a151a1",
+      "round": "round1",
+      "speaker": "supplier",
+      "type": "proposal",
+      "message": "Speed is my priority, but I will not gamble the whole gap on a 0.70-reliability supplier. NanoFab (day 6, 0.85) is the fastest supplier I trust enough to take the bulk, so the first real material hits the dock on day 6. I add a 3,200-unit SiliconOne tranche (day 10, 0.92) as a reliability backstop so that even if NanoFab under-delivers, the combined expected good units (~8,894) plus the 20,000 already incoming keep the line fed. I deliberately left ChipRush out of the new order: its day-3 speed is tempting, but at 0.70 reliability it would leave ~3,000 units of the gap exposed to failure — the same mistake that stopped the line before. Cost is the Finance agent's call; I optimized for earliest reliable arrival and risk spread.",
+      "data": {
+        "allocation": [],
+        "supplier_actions": [
+          {
+            "supplier_id": "SUP-20",
+            "qty": 7000
+          },
+          {
+            "supplier_id": "SUP-18",
+            "qty": 3200
+          }
+        ],
+        "red_lines": [
+          "Never place the entire gap on a single supplier with reliability below ~0.85.",
+          "Never order more than a supplier's max_order_qty (NanoFab ≤31,400; SiliconOne ≤62,700).",
+          "Do not touch/allocate current stock — that is the Inventory agent's job; my allocation is empty.",
+          "Do not accept a supplier that cannot cover its assigned tranche within its max order.",
+          "Keep the first reliable arrival as early as possible (day 6 here) rather than chasing the absolute fastest (day 3) at the cost of reliability."
+        ],
+        "confidence": 0.82
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:46+00:00",
+      "run_id": "07a151a1",
+      "round": "round1",
+      "speaker": "production",
+      "type": "proposal",
+      "message": "The first four orders must start today (latest_start = 0 or 1) and together consume 13 800 units; allocating them avoids the highest immediate penalties. Remaining capacity is used for the next‑most urgent orders that can still be started today (latest_start ≤ 3) – ORD‑012, ORD‑015, ORD‑019 – and a small low‑penalty order ORD‑016. All allocated orders start on day 0, so their penalty‑if‑start‑on values are zero. The leftover 100 units are kept unused because no remaining order can be completed on time with such a small amount.",
+      "data": {
+        "allocation": [
+          {
+            "order_id": "ORD-003",
+            "units": 7500
+          },
+          {
+            "order_id": "ORD-014",
+            "units": 1200
+          },
+          {
+            "order_id": "ORD-011",
+            "units": 2000
+          },
+          {
+            "order_id": "ORD-017",
+            "units": 2100
+          },
+          {
+            "order_id": "ORD-012",
+            "units": 2400
+          },
+          {
+            "order_id": "ORD-015",
+            "units": 1000
+          },
+          {
+            "order_id": "ORD-019",
+            "units": 900
+          },
+          {
+            "order_id": "ORD-016",
+            "units": 600
+          }
+        ],
+        "supplier_actions": [],
+        "red_lines": [
+          "- Do not allocate to any order whose latest_start_day is past (would be inevitably late).",
+          "- Do not waste material on orders that cannot be completed on time unless their penalty per day is extreme (none qualify here).",
+          "- Keep total allocation ≤ 17800 units."
+        ],
+        "confidence": 0.93
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:46+00:00",
+      "run_id": "07a151a1",
+      "round": "round1",
+      "speaker": "finance",
+      "type": "proposal",
+      "message": "I ranked every order by profit per unit of MAT-009 and funded them top-down until the 17800-unit cap was hit: ORD-005 (64.0), ORD-014 (60.0), ORD-011 (57.5), ORD-019 (55.0), ORD-002 (45.0), ORD-001 (45.0) are fully served (17100 units), and the remaining 700 units go to ORD-020 (42.5), the next best earner. Total profit from fully served orders is 192000+72000+115000+49500+180000+270000 = 878500, plus 700 x 42.5 = 29750 from ORD-020, for 908250. Buying more is clearly worth it: even the worst supplier (NanoFab) costs 17.65 per good unit, far below the 42.5 profit/unit of the marginal order, so every extra unit bought is net-positive — I recommend the Supplier agent buy more, but I am not ordering it. I keep no units idle because every allocated unit earns more than the replacement cost.",
+      "data": {
+        "allocation": [
+          {
+            "order_id": "ORD-005",
+            "units": 3000
+          },
+          {
+            "order_id": "ORD-014",
+            "units": 1200
+          },
+          {
+            "order_id": "ORD-011",
+            "units": 2000
+          },
+          {
+            "order_id": "ORD-019",
+            "units": 900
+          },
+          {
+            "order_id": "ORD-002",
+            "units": 4000
+          },
+          {
+            "order_id": "ORD-001",
+            "units": 6000
+          },
+          {
+            "order_id": "ORD-020",
+            "units": 700
+          }
+        ],
+        "supplier_actions": [],
+        "red_lines": [
+          "Never allocate a unit to an order whose profit per unit is below the cheapest supplier's cost per good unit (13.04) — that would lose money on material alone.",
+          "Do not starve a high-profit-per-unit order to feed a low one; the marginal unit always goes to the highest profit/unit order still unserved.",
+          "Flag any order whose penalty_per_day (e.g., ORD-005 at 20000/day) could erase its profit if delayed — those get priority even at equal profit/unit."
+        ],
+        "confidence": 0.85
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:46+00:00",
+      "run_id": "07a151a1",
+      "round": "round1",
+      "speaker": "optimizer",
+      "type": "proposal",
+      "message": "OR-Tools CP-SAT: best mathematical split of the usable stock for the 'balanced' weights.",
+      "data": {
+        "allocation": [
+          {
+            "order_id": "ORD-001",
+            "units": 1000
+          },
+          {
+            "order_id": "ORD-003",
+            "units": 7500
+          },
+          {
+            "order_id": "ORD-005",
+            "units": 3000
+          },
+          {
+            "order_id": "ORD-011",
+            "units": 2000
+          },
+          {
+            "order_id": "ORD-014",
+            "units": 1200
+          },
+          {
+            "order_id": "ORD-015",
+            "units": 1000
+          },
+          {
+            "order_id": "ORD-018",
+            "units": 1200
+          },
+          {
+            "order_id": "ORD-019",
+            "units": 900
+          }
+        ],
+        "supplier_actions": [],
+        "red_lines": [],
+        "confidence": 1.0
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:46+00:00",
+      "run_id": "07a151a1",
+      "round": "scoring",
+      "speaker": "orchestrator",
+      "type": "score",
+      "message": "optimizer_plan: weighted 0.6242 | penalty $55,400 | 7 late | 3 unserved | lost profit $180,999 | supplier cost $143,400",
+      "data": {
+        "plan_name": "optimizer_plan",
+        "profit_served_usd": 1568000,
+        "lost_profit_usd": 180999,
+        "supplier_cost_usd": 143400,
+        "total_penalty_usd": 55400,
+        "late_orders": 7,
+        "unserved_orders": 3,
+        "safety_stock_ok": true,
+        "delay_badness": 55400,
+        "cost_badness": 324399,
+        "final_score": 0.6242
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:46+00:00",
+      "run_id": "07a151a1",
+      "round": "scoring",
+      "speaker": "orchestrator",
+      "type": "score",
+      "message": "finance_plan: weighted 0.6568 | penalty $80,700 | 13 late | 4 unserved | lost profit $131,250 | supplier cost $143,400",
+      "data": {
+        "plan_name": "finance_plan",
+        "profit_served_usd": 1617750,
+        "lost_profit_usd": 131250,
+        "supplier_cost_usd": 143400,
+        "total_penalty_usd": 80700,
+        "late_orders": 13,
+        "unserved_orders": 4,
+        "safety_stock_ok": true,
+        "delay_badness": 80700,
+        "cost_badness": 274650,
+        "final_score": 0.6568
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:46+00:00",
+      "run_id": "07a151a1",
+      "round": "scoring",
+      "speaker": "orchestrator",
+      "type": "score",
+      "message": "production_plan: weighted 0.9605 | penalty $121,300 | 5 late | 3 unserved | lost profit $248,500 | supplier cost $143,400",
+      "data": {
+        "plan_name": "production_plan",
+        "profit_served_usd": 1500500,
+        "lost_profit_usd": 248500,
+        "supplier_cost_usd": 143400,
+        "total_penalty_usd": 121300,
+        "late_orders": 5,
+        "unserved_orders": 3,
+        "safety_stock_ok": true,
+        "delay_badness": 121300,
+        "cost_badness": 391900,
+        "final_score": 0.9605
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:46+00:00",
+      "run_id": "07a151a1",
+      "round": "scoring",
+      "speaker": "orchestrator",
+      "type": "score",
+      "message": "inventory_plan: weighted 0.9818 | penalty $131,700 | 13 late | 3 unserved | lost profit $234,200 | supplier cost $143,400",
+      "data": {
+        "plan_name": "inventory_plan",
+        "profit_served_usd": 1514800,
+        "lost_profit_usd": 234200,
+        "supplier_cost_usd": 143400,
+        "total_penalty_usd": 131700,
+        "late_orders": 13,
+        "unserved_orders": 3,
+        "safety_stock_ok": true,
+        "delay_badness": 131700,
+        "cost_badness": 377600,
+        "final_score": 0.9818
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:51+00:00",
+      "run_id": "07a151a1",
+      "round": "round2",
+      "speaker": "inventory",
+      "type": "vote",
+      "message": "I back production_plan: 5 late orders (lowest among plans with 3 unserved)",
+      "data": {
+        "plan_name": "production_plan"
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:51+00:00",
+      "run_id": "07a151a1",
+      "round": "round2",
+      "speaker": "supplier",
+      "type": "vote",
+      "message": "I back optimizer_plan: lowest penalty USD 55400",
+      "data": {
+        "plan_name": "optimizer_plan"
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:52+00:00",
+      "run_id": "07a151a1",
+      "round": "round2",
+      "speaker": "production",
+      "type": "vote",
+      "message": "I back production_plan: 5 late orders",
+      "data": {
+        "plan_name": "production_plan"
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:52+00:00",
+      "run_id": "07a151a1",
+      "round": "round2",
+      "speaker": "finance",
+      "type": "vote",
+      "message": "I back finance_plan: finance_plan has the lowest lost profit USD (131250).",
+      "data": {
+        "plan_name": "finance_plan"
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:52+00:00",
+      "run_id": "07a151a1",
+      "round": "decision",
+      "speaker": "orchestrator",
+      "type": "decision",
+      "message": "Chose optimizer_plan (weighted score 0.6242, 'balanced' weights). Backed by: supplier. Waiting for human approval.",
+      "data": {
+        "chosen_plan": "optimizer_plan",
+        "final_score": 0.6242,
+        "backers": [
+          "supplier"
+        ]
+      }
+    },
+    {
+      "time": "2026-11-30T19:19:52+00:00",
+      "run_id": "07a151a1",
+      "round": "decision",
+      "speaker": "orchestrator",
+      "type": "warning",
+      "message": "3 orders are not fully served inside the 14-day window.",
+      "data": {}
+    }
+  ],
+  "created_at": "2026-11-30T19:19:52+00:00"
 }

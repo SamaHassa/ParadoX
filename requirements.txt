@@ -1,0 +1,6 @@
+crewai[litellm]
+pandas
+openpyxl
+python-dotenv
+ortools
+networkx

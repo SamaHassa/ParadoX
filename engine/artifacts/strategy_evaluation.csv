@@ -1,0 +1,4 @@
+Strategy,Solver,Allocated Units,Fulfillment %,Protected Profit (USD),Fully Served Orders,Partially Served Orders,Unserved Orders,Material Used,Remaining Material
+balanced,OPTIMAL,7050,42.73,681000.0,7,1,12,17800,0
+customer_first,OPTIMAL,7375,44.7,596000.0,7,1,12,17800,0
+profit_first,OPTIMAL,5450,33.03,906500.0,6,1,13,17800,0

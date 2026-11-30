@@ -22,6 +22,7 @@ from engine.optimizer import optimize_allocation
 from shared.data import sheet
 from shared.formatter import build_formatter_agent, build_format_task, parse_with_retry
 from shared.llm import get_llm
+from shared.log import ConversationLog
 from shared.schemas import (AllocationLine, DecisionPackage, PlanRank, Position,
                             SupplierAction, Vote)
 from shared.scoring import HORIZON_DAY, PlanScore, score_plan
@@ -63,7 +64,7 @@ def strategy_weights(strategy: str) -> tuple[float, float, float]:
 
 
 # ---------------------------------------------------------------- Round 1
-def run_agent(name: str, material_id: str, usable: int) -> Position | None:
+def run_agent(name: str, material_id: str, usable: int, log: ConversationLog) -> Position | None:
     """One agent + Formatter -> a checked Position. Returns None if it fails, so one bad agent never stops the meeting."""
     build_agent, build_task = AGENTS[name]
     try:
@@ -74,20 +75,30 @@ def run_agent(name: str, material_id: str, usable: int) -> Position | None:
         result = Crew(agents=[agent, formatter], tasks=[task, fmt_task]).kickoff()
         position = parse_with_retry(result, formatter, name)
     except Exception as err:   # noqa: BLE001  (we want the meeting to go on)
-        print(f"[orchestrator] {name} failed: {err}")
+        log.add("round1", name, "error", f"{name} could not give a proposal: {err}")
         return None
 
     problems = check_position(position, material_id, usable)
     if problems:
-        print(f"[orchestrator] {name} position has problems, dropped: {problems}")
+        log.add("round1", name, "error", f"{name}'s proposal was rejected by Python checks.", problems=problems)
         return None
+    log_proposal(log, position)
     return position
 
 
-def optimizer_position(material_id: str, strategy: str) -> Position:
-    """Member A's OR-Tools plan, turned into the same Position shape as the agents."""
+def log_proposal(log: ConversationLog, p: Position) -> None:
+    """One chat message per proposal: the full reasoning + the numbers."""
+    log.add("round1", p.agent, "proposal", p.reasoning,
+            allocation=[a.model_dump() for a in p.allocation],
+            supplier_actions=[a.model_dump() for a in p.supplier_actions],
+            red_lines=p.red_lines, confidence=p.confidence)
+
+
+def optimizer_position(material_id: str, strategy: str, workbook: Path | None = None) -> Position:
+    """Member A's OR-Tools plan, turned into the same Position shape as the agents.
+    workbook: after an event (b9) we pass the changed world, because the optimizer reads Excel directly."""
     with contextlib.redirect_stdout(io.StringIO()):   # the optimizer prints a big table; keep the log clean
-        df = optimize_allocation(material_id, strategy)
+        df = optimize_allocation(material_id, strategy, **({"workbook_path": workbook} if workbook else {}))
     return Position(
         agent="optimizer",
         material_id=material_id,
@@ -98,15 +109,20 @@ def optimizer_position(material_id: str, strategy: str) -> Position:
     )
 
 
-def round1(material_id: str, strategy: str, reuse: bool = False) -> list[Position]:
+def round1(material_id: str, strategy: str, log: ConversationLog, reuse: bool = False,
+           workbook: Path | None = None) -> list[Position]:
     if reuse and ROUND1_CACHE.exists():
         print(f"[orchestrator] Round 1 loaded from {ROUND1_CACHE.name}")
         positions = [Position(**p) for p in json.loads(ROUND1_CACHE.read_text(encoding="utf-8"))]
+        for p in positions:
+            log_proposal(log, p)
     else:
         usable = usable_stock(material_id)
-        positions = [p for name in AGENTS if (p := run_agent(name, material_id, usable))]
+        positions = [p for name in AGENTS if (p := run_agent(name, material_id, usable, log))]
         ROUND1_CACHE.write_text(json.dumps([p.model_dump() for p in positions], indent=2), encoding="utf-8")
-    positions.append(optimizer_position(material_id, strategy))
+    opt = optimizer_position(material_id, strategy, workbook)
+    log_proposal(log, opt)
+    positions.append(opt)
     return positions
 
 
@@ -204,8 +220,18 @@ def ask_vote(name: str, material_id: str, board: str, plan_names: list[str]) -> 
                 objection="" if objection_text.lower() in {"none", "none."} else objection_text)
 
 
-def round2(material_id: str, board: str, plan_names: list[str]) -> list[Vote]:
-    return [v for name in AGENTS if (v := ask_vote(name, material_id, board, plan_names))]
+def round2(material_id: str, board: str, plan_names: list[str], log: ConversationLog) -> list[Vote]:
+    votes = []
+    for name in AGENTS:
+        vote = ask_vote(name, material_id, board, plan_names)
+        if vote is None:
+            log.add("round2", name, "error", f"{name} gave no valid vote.")
+            continue
+        votes.append(vote)
+        log.add("round2", name, "vote", f"I back {vote.plan_name}: {vote.reason}", plan_name=vote.plan_name)
+        if vote.objection:
+            log.add("round2", name, "objection", vote.objection)
+    return votes
 
 
 def apply_votes(ranks: list[PlanRank], votes: list[Vote]) -> list[PlanRank]:
@@ -243,9 +269,24 @@ def build_warnings(chosen: PlanScore, plan: Position, positions: list[Position],
 
 # ---------------------------------------------------------------- the one function the API calls
 def run_negotiation(material_id: str = "MAT-009", strategy: str = "balanced",
-                    reuse_round1: bool = False, with_votes: bool = True) -> DecisionPackage:
+                    reuse_round1: bool = False, with_votes: bool = True,
+                    log: ConversationLog | None = None, workbook: Path | None = None,
+                    positions: list[Position] | None = None) -> DecisionPackage:
+    """positions: b9 fast replan passes the old agent proposals (Python re-scores them in the new world)."""
+    log = log or ConversationLog()
     print(f"\n[orchestrator] Round 1: proposals for {material_id} ({strategy})")
-    positions = round1(material_id, strategy, reuse=reuse_round1)
+    log.add("round1", "orchestrator", "event",
+            f"Meeting opened: shortage of {material_id}, strategy '{strategy}'. Each agent proposes a plan.",
+            material_id=material_id, strategy=strategy)
+    if positions is None:
+        positions = round1(material_id, strategy, log, reuse=reuse_round1, workbook=workbook)
+    else:
+        positions = [p for p in positions if p.agent != "optimizer"]
+        for p in positions:
+            log_proposal(log, p)
+        opt = optimizer_position(material_id, strategy, workbook)
+        log_proposal(log, opt)
+        positions.append(opt)
     plans = build_plans(positions)
 
     print("[orchestrator] Scoring every plan with the same ruler")
@@ -253,19 +294,33 @@ def run_negotiation(material_id: str = "MAT-009", strategy: str = "balanced",
     ranks = rank_plans(scores, strategy)
     board = scoreboard(scores, ranks)
     print(board)
+    for r in ranks:
+        sc = next(x for x in scores if x.plan_name == r.plan_name)
+        log.add("scoring", "orchestrator", "score",
+                f"{r.plan_name}: weighted {r.final_score} | penalty ${sc.total_penalty_usd:,} | "
+                f"{sc.late_orders} late | {sc.unserved_orders} unserved | lost profit ${sc.lost_profit_usd:,} | "
+                f"supplier cost ${sc.supplier_cost_usd:,}",
+                **sc.model_dump(exclude={"orders"}), final_score=r.final_score)
 
     votes = []
     if with_votes:
         print("\n[orchestrator] Round 2: negotiation (votes)")
         voter_board = scoreboard(scores, ranks, show_weighted=False)
-        votes = round2(material_id, voter_board, list(plans))
-        for v in votes:
-            print(f"  {v.agent:<10} -> {v.plan_name}: {v.reason}")
+        votes = round2(material_id, voter_board, list(plans), log)
     ranks = apply_votes(ranks, votes)
 
     chosen_name = ranks[0].plan_name
     chosen_plan = plans[chosen_name]
     chosen = next(s for s in scores if s.plan_name == chosen_name)
+    backers = [v.agent for v in votes if v.plan_name == chosen_name]
+    log.add("decision", "orchestrator", "decision",
+            f"Chose {chosen_name} (weighted score {ranks[0].final_score}, '{strategy}' weights). "
+            f"Backed by: {', '.join(backers) or 'no agent'}. Waiting for human approval.",
+            chosen_plan=chosen_name, final_score=ranks[0].final_score, backers=backers)
+    warnings = build_warnings(chosen, chosen_plan, positions, votes)
+    for w in warnings:
+        log.add("decision", "orchestrator", "warning", w)
+    log.save()
 
     return DecisionPackage(
         material_id=material_id,
@@ -286,7 +341,9 @@ def run_negotiation(material_id: str = "MAT-009", strategy: str = "balanced",
         scores=[s.model_dump() for s in scores],
         positions=positions,
         votes=votes,
-        warnings=build_warnings(chosen, chosen_plan, positions, votes),
+        warnings=warnings,
+        run_id=log.run_id,
+        conversation=log.entries,
         created_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
     )
 
@@ -296,8 +353,8 @@ if __name__ == "__main__":
     # python -m agents.orchestrator --reuse     -> reuse saved Round 1, only Round 2 calls the LLM
     # python -m agents.orchestrator --no-votes  -> skip Round 2
     package = run_negotiation("MAT-009", "balanced",
-                              reuse_round1="--reuse" in sys.argv,
-                              with_votes="--no-votes" not in sys.argv)
+                                reuse_round1="--reuse" in sys.argv,
+                                with_votes="--no-votes" not in sys.argv)
     SAMPLE_OUT.write_text(package.model_dump_json(indent=2), encoding="utf-8")
     print(f"\nChosen plan: {package.chosen_plan}")
     print("Headline:", package.headline)

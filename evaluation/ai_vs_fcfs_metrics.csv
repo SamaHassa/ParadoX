@@ -1,0 +1,3 @@
+strategy,total_delay_days,avg_delay_days,penalty_cost_usd,lost_profit_usd,total_cost_usd,waste_usd,profit_earned_usd,units_fulfilment_pct,on_time_fulfilment_pct,orders_on_time,orders_late,orders_unfinished,orders_total,incremental_supplier_cost_usd,total_economic_cost_usd
+fcfs_baseline,353,17.65,1320000.0,567980.0,1887980.0,414719.38,1181020.0,61.1,39.7,1,4,15,20,0.0,1887980.0
+ai_decision_optimizer_plan,143,7.15,344600.0,133670.0,478270.0,87369.18,1615330.0,89.4,49.4,4,11,5,20,143400.0,621670.0

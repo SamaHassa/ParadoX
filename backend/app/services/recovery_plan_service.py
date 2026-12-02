@@ -1,4 +1,3 @@
-
 import json
 import re
 import sys
@@ -10,10 +9,6 @@ LlmCall = Callable[[str], str]
 
 _CACHE: dict[str, dict[str, Any]] = {}   # decision_id+language -> result (saves Groq tokens)
 
-
-# ----------------------------------------------------------------------
-# 1. Facts (Python only)
-# ----------------------------------------------------------------------
 def _trunc(text: str, n: int = 300) -> str:
     text = " ".join(str(text).split())
     return text if len(text) <= n else text[: n - 1] + "…"
@@ -33,7 +28,6 @@ def build_facts(pkg: dict[str, Any]) -> dict[str, Any]:
     cs = scores.get(chosen, {})
     cm = _metrics(cs)
 
-    # orders that cost money in the chosen plan
     orders = cs.get("orders", [])
     late_top = sorted((o for o in orders if o.get("penalty_usd", 0) > 0),
                       key=lambda o: o["penalty_usd"], reverse=True)[:3]
@@ -52,7 +46,6 @@ def build_facts(pkg: dict[str, Any]) -> dict[str, Any]:
             "final_score": r.get("final_score"),
             "votes": r.get("votes", 0),
             "metrics": m,
-            # alternative minus chosen. For penalty / late / unserved / lost_profit, + means WORSE than chosen.
             "diff_vs_chosen": {
                 "total_penalty_usd": (m["total_penalty_usd"] or 0) - (cm["total_penalty_usd"] or 0),
                 "late_orders": (m["late_orders"] or 0) - (cm["late_orders"] or 0),
@@ -102,9 +95,6 @@ def build_actions(pkg: dict[str, Any]) -> list[dict[str, Any]]:
     return steps
 
 
-# ----------------------------------------------------------------------
-# 2. Prompt + LLM answer checking
-# ----------------------------------------------------------------------
 def build_prompt(facts: dict[str, Any], language: str) -> str:
     lang = ("Write all text values in Arabic (Egyptian-friendly, simple). Keep plan names, order IDs, supplier IDs "
             "and numbers exactly as in the facts." if language == "ar" else "Write in clear, simple English.")
@@ -195,9 +185,6 @@ def find_unverified_numbers(narrative: dict[str, Any], facts: dict[str, Any]) ->
                    if float(m.rstrip(".,").replace(",", "")) not in allowed})
 
 
-# ----------------------------------------------------------------------
-# 3. Fallback (no LLM): same shape, plain template
-# ----------------------------------------------------------------------
 def fallback_narrative(facts: dict[str, Any]) -> dict[str, Any]:
     cm = facts["chosen_metrics"]
     summary = (f"For {facts['material_id']} under the '{facts['strategy']}' strategy, the system recommends "
@@ -218,12 +205,12 @@ def fallback_narrative(facts: dict[str, Any]) -> dict[str, Any]:
             "reviewer_note": "Check the warnings and the orders that are not fully served before approving."}
 
 
-# ----------------------------------------------------------------------
-# 4. Main entry points
-# ----------------------------------------------------------------------
 def _default_llm() -> tuple[LlmCall, str]:
     """B's Groq model. Imported lazily so this file also works without B's package on the path."""
-    from shared.llm import MODELS, get_llm   # repo root must be on sys.path
+    repo_root = str(Path(__file__).resolve().parents[3])   # backend/app/services/ -> repo root
+    if repo_root not in sys.path:
+        sys.path.insert(0, repo_root)
+    from shared.llm import MODELS, get_llm
     llm = get_llm("large", temperature=0.2)
     return (lambda prompt: str(llm.call([{"role": "user", "content": prompt}]))), MODELS["large"]
 

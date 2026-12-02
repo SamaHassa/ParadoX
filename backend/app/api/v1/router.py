@@ -1,6 +1,6 @@
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import health, decisions
+from app.api.v1.endpoints import health, decisions, recovery_plans
 
 api_router = APIRouter()
 
@@ -13,4 +13,10 @@ api_router.include_router(
     decisions.router,
     prefix="/decisions",
     tags=["Decisions"]
+)
+
+api_router.include_router(
+    recovery_plans.router,
+    prefix="/decisions",
+    tags=["Recovery Plans"]
 )

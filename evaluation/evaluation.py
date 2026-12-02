@@ -19,10 +19,11 @@ from pathlib import Path
 
 import pandas as pd
 
-ROOT = Path(__file__).resolve().parent
-WORKBOOK = ROOT / "PARADOX_X_Factory_Data.xlsx"
-FCFS_FILE = ROOT / "fcfs_strategy(1).py"
-DECISION_FILE = ROOT / "sample_decision.json"
+ROOT = Path(__file__).resolve().parent          # evaluation/  (outputs are saved here)
+REPO = ROOT.parent                              # repo root
+WORKBOOK = REPO / "data" / "PARADOX_X_Factory_Data.xlsx"
+FCFS_FILE = REPO / "engine" / "baseline" / "fcfs_strategy.py"
+DECISION_FILE = REPO / "data" / "sample_decision.json"
 HORIZON_DAYS = 30
 
 

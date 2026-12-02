@@ -1,13 +1,19 @@
 import json
 import math
 import sys
+from pathlib import Path
 
 import pandas as pd
 
-HORIZON_DAYS = 30       
-RESPECT_SAFETY = True   
-APPLY_EVENTS = True    
-RUSH_PENALTY = None      
+HORIZON_DAYS = 30
+RESPECT_SAFETY = True
+APPLY_EVENTS = True
+RUSH_PENALTY = None
+
+ENGINE_DIR = Path(__file__).resolve().parents[1]          # engine/
+REPO = ENGINE_DIR.parent                                  # repo root
+DEFAULT_WORKBOOK = REPO / "data" / "PARADOX_X_Factory_Data.xlsx"
+OUTPUT_FILE = ENGINE_DIR / "artifacts" / "fcfs_plan.json"  # generated output, next to the other artifacts
 
 def load_data(path):
     x = pd.ExcelFile(path)
@@ -186,7 +192,7 @@ def make_plan(queue, unit_cost, horizon, applied, daily_log, final_stock):
 
 # ----------------------------------------------------------------------
 if __name__ == "__main__":
-    path = sys.argv[1] if len(sys.argv) > 1 else "PARADOX_X_Factory_Data.xlsx"
+    path = sys.argv[1] if len(sys.argv) > 1 else str(DEFAULT_WORKBOOK)
     plan = run_fcfs(path)
 
     print("Events applied:", *plan["assumptions"]["events_applied"], sep="\n  - ")
@@ -196,6 +202,7 @@ if __name__ == "__main__":
     print("\n=== PER ORDER ===")
     print(pd.DataFrame(plan["orders"]).drop(columns=["customer"]).to_string(index=False))
 
-    with open("fcfs_plan.json", "w", encoding="utf-8") as f:
+    OUTPUT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with open(OUTPUT_FILE, "w", encoding="utf-8") as f:
         json.dump(plan, f, ensure_ascii=False, indent=2)
-    print("\nSaved fcfs_plan.json")
+    print(f"\nSaved {OUTPUT_FILE}")

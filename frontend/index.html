@@ -1,0 +1,342 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PARADOX X | Recovery Dashboard</title>
+<style>
+:root {
+  --bg:#0b1020; --panel:#121a2d; --panel2:#18233a;
+  --line:#263550; --text:#edf3ff; --muted:#91a1ba;
+  --cyan:#42d9e8; --purple:#a78bfa; --green:#45d49a;
+  --red:#ff7185; --yellow:#f5c96a;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif}
+header{height:76px;padding:0 34px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;background:#0e1628}
+.brand{display:flex;align-items:center;gap:13px}
+.logo{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,#42d9e8,#7770ef);display:grid;place-items:center;color:#07111e;font-weight:900;font-size:19px}
+.brand h1{font-size:17px;letter-spacing:2px;margin:0}
+.brand small{display:block;color:var(--muted);font-size:10px;letter-spacing:2px;margin-top:4px}
+.status{font-size:12px;color:var(--green);display:flex;align-items:center;gap:8px}
+.dot{width:8px;height:8px;background:var(--green);border-radius:50%;box-shadow:0 0 10px var(--green)}
+main{max-width:1500px;margin:auto;padding:28px 34px}
+.heading{display:flex;justify-content:space-between;align-items:end;margin-bottom:22px;gap:20px}
+.heading h2{margin:0;font-size:25px}
+.heading p{margin:7px 0 0;color:var(--muted);font-size:13px}
+.eyebrow{font-size:10px;letter-spacing:2px;color:var(--cyan);font-weight:700;margin-bottom:8px}
+.refresh{border:1px solid var(--line);background:var(--panel);color:var(--text);padding:10px 15px;border-radius:9px;cursor:pointer}
+.refresh:hover{border-color:var(--cyan)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:15px;margin-bottom:20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:13px;padding:19px}
+.stat-label{font-size:11px;color:var(--muted);letter-spacing:1px;text-transform:uppercase}
+.stat-value{font-size:29px;font-weight:700;margin-top:10px}
+.stat-note{font-size:11px;color:var(--muted);margin-top:5px}
+.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(300px,0.9fr);gap:18px;align-items:start}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.panel-head{padding:17px 20px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;gap:12px}
+.panel-head h3{font-size:14px;margin:0}
+.panel-head span{font-size:11px;color:var(--muted)}
+.legend{display:flex;gap:15px;flex-wrap:wrap;padding:13px 20px 0;color:var(--muted);font-size:11px}
+.legend i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
+.graph-wrap{overflow:auto;padding:8px 10px 15px}
+#graph{width:100%;min-width:650px;height:auto;display:block}
+.edge{stroke:#34445f;stroke-width:1.05;opacity:.48;transition:all .2s}
+.edge.active{stroke:var(--cyan);stroke-width:2.3;opacity:1}
+.node{cursor:pointer}
+.node circle{stroke-width:2;transition:all .2s}
+.node.material circle{fill:#17394a;stroke:var(--cyan)}
+.node.product circle{fill:#30284b;stroke:var(--purple)}
+.node.selected circle{stroke:#fff;stroke-width:3;filter:drop-shadow(0 0 7px var(--cyan))}
+.node.dim{opacity:.22}
+.node text{fill:#dbe6f7;font-size:11px;pointer-events:none}
+.node .node-id{fill:#8fa3bf;font-size:9px}
+.side{display:flex;flex-direction:column;gap:18px}
+.select-wrap{padding:17px 20px}
+select{width:100%;padding:11px;background:var(--panel2);border:1px solid var(--line);border-radius:8px;color:var(--text);outline:none}
+select:focus{border-color:var(--cyan)}
+.hint{font-size:11px;color:var(--muted);line-height:1.6;margin-top:10px}
+.impact-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 17px 17px}
+.mini{background:var(--panel2);border-radius:9px;padding:13px}
+.mini span{display:block;color:var(--muted);font-size:10px;line-height:1.5}
+.mini strong{display:block;font-size:19px;margin-top:7px;overflow-wrap:anywhere}
+.profit{color:var(--yellow)}
+.products{padding:0 18px 17px}
+.products h4{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:0 0 10px}
+.product-row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:11px}
+.product-row:last-child{border:0}
+.product-row span:last-child{color:var(--muted);white-space:nowrap}
+.message{padding:15px 18px;color:var(--muted);font-size:12px;line-height:1.6}
+.error{color:var(--red)}
+.loading{color:var(--yellow)}
+.footer{color:var(--muted);font-size:10px;text-align:center;padding:22px}
+@media(max-width:950px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:560px){header{padding:0 17px}main{padding:22px 14px}.heading{align-items:start;flex-direction:column}.stats{gap:9px}.card{padding:14px}.stat-value{font-size:23px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo">P</div>
+    <div><h1>PARADOX X</h1><small>CRISIS RECOVERY SYSTEM</small></div>
+  </div>
+  <div class="status"><span class="dot"></span><span id="connection">CONNECTING TO API</span></div>
+</header>
+
+<main>
+  <section class="heading">
+    <div>
+      <div class="eyebrow">SUPPLY CHAIN INTELLIGENCE</div>
+      <h2>Dependency & Impact Dashboard</h2>
+      <p>Explore material dependencies and evaluate downstream operational exposure.</p>
+    </div>
+    <button class="refresh" id="refresh">↻ Refresh data</button>
+  </section>
+
+  <section class="stats">
+    <div class="card"><div class="stat-label">Materials</div><div class="stat-value" id="materials">—</div><div class="stat-note">Tracked raw materials</div></div>
+    <div class="card"><div class="stat-label">Products</div><div class="stat-value" id="products">—</div><div class="stat-note">Dependent products</div></div>
+    <div class="card"><div class="stat-label">Dependencies</div><div class="stat-value" id="dependencies">—</div><div class="stat-note">Material-to-product links</div></div>
+    <div class="card"><div class="stat-label">Graph nodes</div><div class="stat-value" id="nodes">—</div><div class="stat-note">Total graph entities</div></div>
+  </section>
+
+  <section class="layout">
+    <div class="panel">
+      <div class="panel-head">
+        <h3>Material Dependency Network</h3>
+        <span id="graph-count">Loading graph…</span>
+      </div>
+      <div class="legend">
+        <span><i style="background:var(--cyan)"></i>Materials</span>
+        <span><i style="background:var(--purple)"></i>Products</span>
+        <span><i style="background:#52627c"></i>Dependencies</span>
+      </div>
+      <div class="graph-wrap">
+        <svg id="graph" viewBox="0 0 1050 760" role="img" aria-label="Interactive material product dependency graph"></svg>
+      </div>
+      <div class="message" id="graph-message">Loading dependency graph from backend…</div>
+    </div>
+
+    <div class="side">
+      <div class="panel">
+        <div class="panel-head"><h3>Material Impact Analysis</h3><span>LIVE API</span></div>
+        <div class="select-wrap">
+          <select id="material-select" disabled><option>Select a material</option></select>
+          <div class="hint">Select a material from the list or click a cyan node in the graph to inspect its downstream impact.</div>
+        </div>
+        <div class="impact-grid">
+          <div class="mini"><span>Affected products</span><strong id="affected-products">—</strong></div>
+          <div class="mini"><span>Impacted orders</span><strong id="impacted-orders">—</strong></div>
+          <div class="mini"><span>Units at risk</span><strong id="units-risk">—</strong></div>
+          <div class="mini"><span>Profit at risk</span><strong class="profit" id="profit-risk">—</strong></div>
+        </div>
+        <div class="products">
+          <h4>Affected products</h4>
+          <div id="product-list" class="message">Choose a material to run impact analysis.</div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="panel-head"><h3>System information</h3><span>PARADOX X</span></div>
+        <div class="message" id="system-info">Waiting for graph data…</div>
+      </div>
+    </div>
+  </section>
+  <div class="footer">PARADOX X · Multi-Agent Supply Chain Recovery · Dependency Graph Module</div>
+</main>
+
+<script>
+const API = "/api/v1/graph";
+const svgNS = "http://www.w3.org/2000/svg";
+let graphData = null;
+let selectedMaterial = null;
+let impactRequest = 0;
+
+const $ = id => document.getElementById(id);
+const number = value => Number(value || 0).toLocaleString("en-US");
+const money = value => "$" + Number(value || 0).toLocaleString("en-US", {maximumFractionDigits:2});
+
+function setConnection(ok, text) {
+  $("connection").textContent = text;
+  $("connection").style.color = ok ? "var(--green)" : "var(--red)";
+  document.querySelector(".dot").style.background = ok ? "var(--green)" : "var(--red)";
+}
+
+function svgElement(tag, attrs = {}) {
+  const el = document.createElementNS(svgNS, tag);
+  Object.entries(attrs).forEach(([key,value]) => el.setAttribute(key,value));
+  return el;
+}
+
+function drawGraph(data, selectedId = null) {
+  const svg = $("graph");
+  svg.replaceChildren();
+
+  const materials = data.nodes.filter(n => n.type === "material").sort((a,b)=>a.id.localeCompare(b.id));
+  const products = data.nodes.filter(n => n.type === "product").sort((a,b)=>a.id.localeCompare(b.id));
+  const positions = new Map();
+
+  materials.forEach((n,i)=>positions.set(n.id,{x:145,y:65+i*(625/Math.max(materials.length-1,1))}));
+  products.forEach((n,i)=>positions.set(n.id,{x:895,y:35+i*(690/Math.max(products.length-1,1))}));
+
+  const related = new Set();
+  if(selectedId) data.edges.filter(e=>e.source===selectedId).forEach(e=>related.add(e.target));
+
+  data.edges.forEach(edge=>{
+    const a=positions.get(edge.source), b=positions.get(edge.target);
+    if(!a||!b)return;
+    const active=!selectedId || edge.source===selectedId;
+    const path=svgElement("path",{
+      d:`M ${a.x+13} ${a.y} C 390 ${a.y}, 650 ${b.y}, ${b.x-13} ${b.y}`,
+      class:"edge"+(selectedId&&active?" active":""),
+      opacity:selectedId&&!active?"0.07":null
+    });
+    if(selectedId&&!active)path.style.opacity=".035";
+    svg.appendChild(path);
+  });
+
+  [...materials,...products].forEach(node=>{
+    const p=positions.get(node.id);
+    const isMaterial=node.type==="material";
+    const isSelected=node.id===selectedId;
+    const isRelated=related.has(node.id);
+    const group=svgElement("g",{
+      class:"node "+(isMaterial?"material":"product")+
+        (isSelected?" selected":"")+
+        (selectedId&&!isSelected&&!isRelated?" dim":""),
+      tabindex:isMaterial?"0":"-1",
+      role:isMaterial?"button":"img",
+      "aria-label":node.name+" "+node.id
+    });
+    const circle=svgElement("circle",{cx:p.x,cy:p.y,r:isMaterial?11:8});
+    group.appendChild(circle);
+
+    const label=svgElement("text",{
+      x:isMaterial?p.x+20:p.x-20,
+      y:p.y-3,
+      "text-anchor":isMaterial?"start":"end"
+    });
+    label.textContent=node.name||node.id;
+    group.appendChild(label);
+
+    const idLabel=svgElement("text",{
+      x:isMaterial?p.x+20:p.x-20,
+      y:p.y+10,
+      "text-anchor":isMaterial?"start":"end",
+      class:"node-id"
+    });
+    idLabel.textContent=node.id;
+    group.appendChild(idLabel);
+
+    if(isMaterial){
+      group.addEventListener("click",()=>selectMaterial(node.id));
+      group.addEventListener("keydown",event=>{
+        if(event.key==="Enter"||event.key===" "){event.preventDefault();selectMaterial(node.id);}
+      });
+    }
+    svg.appendChild(group);
+  });
+}
+
+function resetImpact() {
+  ["affected-products","impacted-orders","units-risk","profit-risk"].forEach(id=>$(id).textContent="—");
+  $("product-list").textContent="Choose a material to run impact analysis.";
+}
+
+async function selectMaterial(materialId) {
+  if(!graphData)return;
+  selectedMaterial=materialId;
+  $("material-select").value=materialId;
+  drawGraph(graphData,materialId);
+  const requestId=++impactRequest;
+  $("product-list").textContent="Loading impact analysis…";
+  $("product-list").className="message loading";
+  ["affected-products","impacted-orders","units-risk","profit-risk"].forEach(id=>$(id).textContent="…");
+
+  try {
+    const response=await fetch(`${API}/${encodeURIComponent(materialId)}/impact`);
+    const result=await response.json();
+    if(!response.ok)throw new Error(result.detail||"Impact request failed");
+    if(requestId!==impactRequest)return;
+
+    const summary=result.impact_summary;
+    $("affected-products").textContent=number(summary.affected_products_count);
+    $("impacted-orders").textContent=number(summary.impacted_orders_count);
+    $("units-risk").textContent=number(summary.total_units_at_risk);
+    $("profit-risk").textContent=money(summary.total_profit_at_risk);
+
+    const list=$("product-list");
+    list.replaceChildren();
+    list.className="";
+    result.affected_products.forEach(product=>{
+      const row=document.createElement("div");
+      row.className="product-row";
+      const name=document.createElement("span");
+      name.textContent=product.product_name||product.product_id;
+      const qty=document.createElement("span");
+      qty.textContent=product.required_qty+" "+(product.unit||"");
+      row.append(name,qty);
+      list.appendChild(row);
+    });
+    $("system-info").textContent=`Selected ${materialId}. Impact analysis completed successfully. Data returned by the PARADOX X backend.`;
+  } catch(error) {
+    if(requestId!==impactRequest)return;
+    $("product-list").textContent=error.message;
+    $("product-list").className="message error";
+    $("system-info").textContent="Impact analysis could not be completed.";
+    resetImpact();
+    $("product-list").textContent=error.message;
+    $("product-list").className="message error";
+  }
+}
+
+async function loadGraph() {
+  $("graph-message").textContent="Loading dependency graph…";
+  $("graph-message").className="message loading";
+  $("material-select").disabled=true;
+  try {
+    const response=await fetch(API+"/");
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.detail||"Graph request failed");
+    graphData=data;
+
+    $("materials").textContent=number(data.summary.materials);
+    $("products").textContent=number(data.summary.products);
+    $("dependencies").textContent=number(data.summary.total_edges);
+    $("nodes").textContent=number(data.summary.total_nodes);
+    $("graph-count").textContent=`${number(data.summary.total_nodes)} nodes · ${number(data.summary.total_edges)} edges`;
+
+    const select=$("material-select");
+    select.replaceChildren();
+    const placeholder=document.createElement("option");
+    placeholder.value="";
+    placeholder.textContent="Choose a material…";
+    select.appendChild(placeholder);
+
+    data.nodes.filter(n=>n.type==="material").sort((a,b)=>a.id.localeCompare(b.id)).forEach(n=>{
+      const option=document.createElement("option");
+      option.value=n.id;
+      option.textContent=`${n.id} — ${n.name}`;
+      select.appendChild(option);
+    });
+    select.disabled=false;
+    select.onchange=()=>select.value?selectMaterial(select.value):(selectedMaterial=null,drawGraph(graphData),resetImpact());
+
+    drawGraph(data);
+    $("graph-message").textContent="Graph loaded successfully. Click a material node to explore its product dependencies.";
+    $("graph-message").className="message";
+    $("system-info").textContent="Connected to the PARADOX X API. Dependency graph is live.";
+    setConnection(true,"API CONNECTED");
+  } catch(error) {
+    $("graph-message").textContent=error.message;
+    $("graph-message").className="message error";
+    $("system-info").textContent="Could not load graph data. Make sure the PARADOX X backend is running.";
+    $("graph-count").textContent="Unavailable";
+    setConnection(false,"API DISCONNECTED");
+  }
+}
+
+$("refresh").addEventListener("click",loadGraph);
+loadGraph();
+</script>
+</body>
+</html>

@@ -96,3 +96,6 @@ Desktop.ini
 *.swp
 *.swo
 *~
+data/_world_now.xlsx
+data/negotiation_log.jsonl
+data/round1_positions.json

@@ -1,4 +1,8 @@
-﻿<!DOCTYPE html>
+﻿Index
+ · HTML
+
+
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -72,6 +76,43 @@ select:focus{border-color:var(--cyan)}
 .footer{color:var(--muted);font-size:10px;text-align:center;padding:22px}
 @media(max-width:950px){.layout{grid-template-columns:1fr}.stats{grid-template-columns:repeat(2,1fr)}}
 @media(max-width:560px){header{padding:0 17px}main{padding:22px 14px}.heading{align-items:start;flex-direction:column}.stats{gap:9px}.card{padding:14px}.stat-value{font-size:23px}}
+
+.decision{margin-top:18px}
+.toolbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;padding:15px 20px;border-bottom:1px solid var(--line)}
+.toolbar select,.toolbar input[type=text]{width:auto;min-width:150px;padding:9px 11px}
+.toolbar label{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:10px 16px;border-radius:9px;cursor:pointer;font-size:12px;font-weight:600}
+.btn:hover:not(:disabled){border-color:var(--cyan)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.primary{background:linear-gradient(135deg,#42d9e8,#7770ef);color:#07111e;border:0}
+.btn.ok{border-color:var(--green);color:var(--green)}
+.btn.bad{border-color:var(--red);color:var(--red)}
+.dgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;padding:17px}
+.dcols{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:0 17px 17px}
+.sub{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin:6px 0 10px}
+.tbl{width:100%;border-collapse:collapse;font-size:12px}
+.tbl th,.tbl td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line)}
+.tbl th{color:var(--muted);font-weight:600;font-size:10px;text-transform:uppercase;letter-spacing:1px}
+.tbl td.num,.tbl th.num{text-align:right}
+.tbl tr.best td{color:var(--green)}
+.pill{display:inline-block;font-size:10px;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--muted)}
+.pill.ok{color:var(--green);border-color:var(--green)}
+.pill.warn{color:var(--yellow);border-color:var(--yellow)}
+.chat{max-height:380px;overflow:auto;display:flex;flex-direction:column;gap:9px;padding-right:4px}
+.msg{background:var(--panel2);border-left:3px solid var(--line);border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.55}
+.msg .who{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--cyan);margin-bottom:5px;display:flex;justify-content:space-between;gap:8px}
+.msg .who em{font-style:normal;color:var(--muted)}
+.msg .txt{white-space:pre-wrap;overflow-wrap:anywhere;color:#dbe6f7}
+.msg.inventory{border-color:var(--cyan)}.msg.supplier{border-color:var(--purple)}.msg.production{border-color:var(--yellow)}
+.msg.finance{border-color:var(--green)}.msg.optimizer{border-color:#fff}.msg.orchestrator{border-color:var(--red)}
+.review{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:15px 17px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--panel2)}
+.review input[type=text]{flex:1;min-width:160px;padding:9px 11px;background:var(--panel);border:1px solid var(--line);border-radius:8px;color:var(--text);outline:none}
+.block{padding:17px}
+.plan p{margin:0 0 10px;font-size:12px;line-height:1.65;color:#dbe6f7}
+.plan ul{margin:0 0 12px;padding-left:18px;font-size:12px;line-height:1.7;color:#dbe6f7}
+.plan[dir=rtl] ul{padding-left:0;padding-right:18px}
+.ok-text{color:var(--green)}
+@media(max-width:950px){.dgrid{grid-template-columns:repeat(2,1fr)}.dcols{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -139,6 +180,61 @@ select:focus{border-color:var(--cyan)}
         <div class="panel-head"><h3>System information</h3><span>PARADOX X</span></div>
         <div class="message" id="system-info">Waiting for graph data…</div>
       </div>
+    </div>
+  </section>
+
+  <section class="panel decision" id="decision-panel">
+    <div class="panel-head"><h3>Decision Workspace</h3><span id="decision-material">No material selected</span></div>
+    <div class="toolbar">
+      <select id="strategy" title="Negotiation strategy">
+        <option value="balanced">balanced</option>
+        <option value="customer_first">customer_first</option>
+        <option value="profit_first">profit_first</option>
+      </select>
+      <label><input type="checkbox" id="with-votes" checked> Agent voting round</label>
+      <button class="btn primary" id="generate-btn" disabled>Generate decision</button>
+    </div>
+    <div class="message" id="decision-status">Select a material (graph node or list), then click “Generate decision” to start the agent negotiation.</div>
+
+    <div id="decision-body" hidden>
+      <div class="dgrid" id="headline"></div>
+      <div class="dcols">
+        <div>
+          <div class="sub">Plan ranking <span id="chosen-plan" class="pill ok"></span></div>
+          <table class="tbl" id="ranking"></table>
+          <div class="sub" style="margin-top:18px">Allocation to orders</div>
+          <table class="tbl" id="allocation"></table>
+          <div class="sub" style="margin-top:18px">Supplier orders</div>
+          <table class="tbl" id="suppliers"></table>
+          <div id="warnings" class="message"></div>
+        </div>
+        <div>
+          <div class="sub">Agent conversation</div>
+          <div class="chat" id="conversation"></div>
+        </div>
+      </div>
+
+      <div class="review">
+        <input type="text" id="reviewer" value="plant_manager" aria-label="Reviewer ID" style="max-width:190px">
+        <input type="text" id="reason" placeholder="Reason (required to reject)" aria-label="Reason">
+        <button class="btn ok" id="approve-btn">Approve</button>
+        <button class="btn bad" id="reject-btn">Reject</button>
+      </div>
+      <div class="message" id="review-status"></div>
+
+      <div class="block">
+        <div class="toolbar" style="padding:0 0 12px;border:0">
+          <select id="plan-lang"><option value="en">English</option><option value="ar">العربية</option></select>
+          <label><input type="checkbox" id="use-llm" checked> Use LLM explanation</label>
+          <button class="btn" id="plan-btn">Explain recovery plan</button>
+        </div>
+        <div id="plan-box" class="plan message">Click “Explain recovery plan” for a plain-language explanation of this decision.</div>
+      </div>
+    </div>
+
+    <div class="block" style="border-top:1px solid var(--line)">
+      <div class="sub" style="margin-top:0">Audit log <span id="audit-count" class="pill">0</span></div>
+      <table class="tbl" id="audit"></table>
     </div>
   </section>
   <div class="footer">PARADOX X · Multi-Agent Supply Chain Recovery · Dependency Graph Module</div>
@@ -245,6 +341,7 @@ function resetImpact() {
 async function selectMaterial(materialId) {
   if(!graphData)return;
   selectedMaterial=materialId;
+  onMaterialChosen(materialId);
   $("material-select").value=materialId;
   drawGraph(graphData,materialId);
   const requestId=++impactRequest;
@@ -255,7 +352,7 @@ async function selectMaterial(materialId) {
   try {
     const response=await fetch(`${API}/${encodeURIComponent(materialId)}/impact`);
     const result=await response.json();
-    if(!response.ok)throw new Error(result.detail||"Impact request failed");
+    if(!response.ok)throw new Error(errMsg(result,"Impact request failed"));
     if(requestId!==impactRequest)return;
 
     const summary=result.impact_summary;
@@ -296,7 +393,7 @@ async function loadGraph() {
   try {
     const response=await fetch(API+"/");
     const data=await response.json();
-    if(!response.ok)throw new Error(data.detail||"Graph request failed");
+    if(!response.ok)throw new Error(errMsg(data,"Graph request failed"));
     graphData=data;
 
     $("materials").textContent=number(data.summary.materials);
@@ -319,7 +416,7 @@ async function loadGraph() {
       select.appendChild(option);
     });
     select.disabled=false;
-    select.onchange=()=>select.value?selectMaterial(select.value):(selectedMaterial=null,drawGraph(graphData),resetImpact());
+    select.onchange=()=>select.value?selectMaterial(select.value):(selectedMaterial=null,drawGraph(graphData),resetImpact(),onMaterialCleared());
 
     drawGraph(data);
     $("graph-message").textContent="Graph loaded successfully. Click a material node to explore its product dependencies.";
@@ -334,6 +431,247 @@ async function loadGraph() {
     setConnection(false,"API DISCONNECTED");
   }
 }
+
+
+/* ===== Decision workspace (c8: backend <-> dashboard) ===== */
+const API_DEC = "/api/v1/decisions";
+let currentDecision = null;
+let decisionBusy = false;
+
+// Backend errors come as {error:{message,details}} (AppException) or {detail} (FastAPI HTTPException)
+function errMsg(body, fallback) {
+  if (!body) return fallback;
+  if (body.error && body.error.message) return body.error.message + (body.error.details ? " — " + body.error.details : "");
+  if (typeof body.detail === "string") return body.detail;
+  if (Array.isArray(body.detail)) return body.detail.map(d => d.msg).join("; ");
+  return fallback;
+}
+
+async function api(path, options) {
+  const res = await fetch(path, options);
+  let body = null;
+  try { body = await res.json(); } catch (e) { /* non-JSON response */ }
+  if (!res.ok) throw new Error(errMsg(body, `Request failed (${res.status})`));
+  return body;
+}
+
+function h(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text !== undefined && text !== null) el.textContent = text;
+  return el;
+}
+
+function setStatus(id, text, kind) {
+  const el = $(id);
+  el.textContent = text;
+  el.className = "message" + (kind ? " " + kind : "");
+}
+
+function fillTable(id, headers, rows, numCols = [], bestFirst = false) {
+  const t = $(id);
+  t.replaceChildren();
+  const thead = h("thead"), hr = h("tr");
+  headers.forEach((x, i) => hr.appendChild(h("th", numCols.includes(i) ? "num" : "", x)));
+  thead.appendChild(hr); t.appendChild(thead);
+  const tb = h("tbody");
+  rows.forEach((r, ri) => {
+    const tr = h("tr", bestFirst && ri === 0 ? "best" : "");
+    r.forEach((c, i) => tr.appendChild(h("td", numCols.includes(i) ? "num" : "", c)));
+    tb.appendChild(tr);
+  });
+  if (!rows.length) { const tr = h("tr"), td = h("td", "", "—"); td.colSpan = headers.length; tr.appendChild(td); tb.appendChild(tr); }
+  t.appendChild(tb);
+}
+
+function onMaterialChosen(materialId) {
+  $("decision-material").textContent = materialId;
+  $("generate-btn").disabled = decisionBusy;
+  if (currentDecision && currentDecision.material_id !== materialId) clearDecision();
+  loadAuditLog(materialId);
+}
+
+function onMaterialCleared() {
+  $("decision-material").textContent = "No material selected";
+  $("generate-btn").disabled = true;
+  clearDecision();
+  fillTable("audit", ["Time", "Action", "Reviewer", "Reason"], []);
+  $("audit-count").textContent = "0";
+}
+
+function clearDecision() {
+  currentDecision = null;
+  $("decision-body").hidden = true;
+  setStatus("decision-status", "Select a material, then click “Generate decision” to start the agent negotiation.");
+  setStatus("review-status", "");
+  $("reason").value = "";
+}
+
+async function generateDecision() {
+  if (!selectedMaterial || decisionBusy) return;
+  const material = selectedMaterial;
+  decisionBusy = true;
+  $("generate-btn").disabled = true;
+  $("decision-body").hidden = true;
+  setStatus("decision-status", `Agents are negotiating over ${material}… this calls the LLM and can take up to a minute.`, "loading");
+  try {
+    const data = await api(`${API_DEC}/${encodeURIComponent(material)}/generate`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({strategy: $("strategy").value, with_votes: $("with-votes").checked, reuse_round1: false})
+    });
+    if (selectedMaterial !== material) return;   // user moved on while waiting
+    currentDecision = data.decision;
+    renderDecision(currentDecision);
+    setStatus("decision-status", `Decision generated for ${material} (strategy: ${currentDecision.strategy}). Review it below, then approve or reject.`);
+  } catch (error) {
+    setStatus("decision-status", "Could not generate decision: " + error.message, "error");
+  } finally {
+    decisionBusy = false;
+    $("generate-btn").disabled = !selectedMaterial;
+  }
+}
+
+function renderDecision(d) {
+  const hl = d.headline || {};
+  const cards = [
+    ["Total penalty", money(hl.total_penalty_usd)],
+    ["Late orders", number(hl.late_orders)],
+    ["Unserved orders", number(hl.unserved_orders)],
+    ["Profit served", money(hl.profit_served_usd)],
+    ["Lost profit", money(hl.lost_profit_usd)],
+    ["Supplier cost", money(hl.supplier_cost_usd)]
+  ];
+  const grid = $("headline");
+  grid.replaceChildren();
+  cards.forEach(([label, value]) => {
+    const m = h("div", "mini");
+    m.appendChild(h("span", "", label));
+    m.appendChild(h("strong", label.includes("profit") || label.includes("Profit") ? "profit" : "", value));
+    grid.appendChild(m);
+  });
+
+  $("chosen-plan").textContent = "chosen: " + d.chosen_plan;
+  fillTable("ranking", ["Plan", "Score ↓", "Votes"],
+    (d.ranking || []).map(r => [r.plan_name, Number(r.final_score).toFixed(4), String(r.votes)]), [1, 2], true);
+  fillTable("allocation", ["Order", "Units"],
+    (d.allocation || []).filter(a => a.units > 0).map(a => [a.order_id, number(a.units)]), [1]);
+  fillTable("suppliers", ["Supplier", "Qty"],
+    (d.supplier_actions || []).map(s => [s.supplier_id, number(s.qty)]), [1]);
+
+  const w = $("warnings");
+  w.replaceChildren();
+  (d.warnings || []).forEach(x => w.appendChild(h("div", "pill warn", "⚠ " + x)));
+
+  const chat = $("conversation");
+  chat.replaceChildren();
+  (d.conversation || []).forEach(e => {
+    const m = h("div", "msg " + e.speaker);
+    const who = h("div", "who");
+    who.appendChild(h("span", "", e.speaker + " · " + e.type));
+    who.appendChild(h("em", "", e.round));
+    m.appendChild(who);
+    m.appendChild(h("div", "txt", e.message));
+    chat.appendChild(m);
+  });
+  if (!(d.conversation || []).length) chat.appendChild(h("div", "message", "No conversation log returned for this run."));
+
+  setStatus("plan-box", "Click “Explain recovery plan” for a plain-language explanation of this decision.");
+  $("plan-box").classList.add("plan");
+  $("plan-box").removeAttribute("dir");
+  $("decision-body").hidden = false;
+}
+
+async function submitReview(action) {
+  if (!currentDecision) return;
+  const reason = $("reason").value.trim();
+  const reviewer = $("reviewer").value.trim();
+  if (!reviewer) return setStatus("review-status", "Reviewer ID is required.", "error");
+  if (action === "reject" && !reason) return setStatus("review-status", "A reason is required to reject a decision.", "error");
+  const material = currentDecision.material_id;
+  $("approve-btn").disabled = $("reject-btn").disabled = true;
+  setStatus("review-status", "Saving review…", "loading");
+  try {
+    const data = await api(`${API_DEC}/${encodeURIComponent(material)}/review`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({action, reviewer_id: reviewer, reason: reason || null, decision_data: currentDecision})
+    });
+    setStatus("review-status", "✓ " + data.message, "ok-text");
+    $("reason").value = "";
+    loadAuditLog(material);
+  } catch (error) {
+    setStatus("review-status", "Review failed: " + error.message, "error");
+  } finally {
+    $("approve-btn").disabled = $("reject-btn").disabled = false;
+  }
+}
+
+async function loadAuditLog(materialId) {
+  try {
+    const data = await api(`${API_DEC}/${encodeURIComponent(materialId)}/audit-log`);
+    if (selectedMaterial !== materialId) return;
+    const logs = data.audit_logs || [];
+    $("audit-count").textContent = String(logs.length);
+    fillTable("audit", ["Time", "Action", "Reviewer", "Reason"],
+      logs.slice().reverse().map(l => [new Date(l.timestamp).toLocaleString(), l.action, l.reviewer_id, l.reason || "—"]));
+  } catch (error) {
+    fillTable("audit", ["Time", "Action", "Reviewer", "Reason"], []);
+  }
+}
+
+async function loadRecoveryPlan() {
+  if (!currentDecision) return;
+  const material = currentDecision.material_id;
+  const lang = $("plan-lang").value;
+  const box = $("plan-box");
+  $("plan-btn").disabled = true;
+  setStatus("plan-box", "Generating explanation…", "loading");
+  try {
+    const data = await api(`${API_DEC}/${encodeURIComponent(material)}/recovery-plan`, {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({decision_data: currentDecision, language: lang, use_llm: $("use-llm").checked})
+    });
+    renderPlan(data.recovery_plan, lang);
+  } catch (error) {
+    setStatus("plan-box", "Could not build recovery plan: " + error.message, "error");
+  } finally {
+    $("plan-btn").disabled = false;
+  }
+}
+
+function renderPlan(p, lang) {
+  const box = $("plan-box");
+  box.replaceChildren();
+  box.className = "plan message";
+  box.setAttribute("dir", lang === "ar" ? "rtl" : "ltr");
+  const list = items => { const ul = h("ul"); (items || []).forEach(x => ul.appendChild(h("li", "", x))); return ul; };
+
+  box.appendChild(h("span", "pill" + (String(p.generated_by).startsWith("llm") ? " ok" : " warn"),
+    String(p.generated_by).startsWith("llm") ? "AI-written · " + p.generated_by : "Template explanation (no LLM)"));
+  box.appendChild(h("div", "sub", "Summary"));
+  box.appendChild(h("p", "", p.summary));
+  box.appendChild(h("div", "sub", "Why this plan"));
+  box.appendChild(list(p.why_chosen));
+  box.appendChild(h("div", "sub", "What approving will do"));
+  box.appendChild(list((p.actions || []).map(a => a.detail)));
+  box.appendChild(h("div", "sub", "Alternatives"));
+  const alts = h("ul");
+  (p.alternatives || []).forEach(a => alts.appendChild(h("li", "", `${a.plan_name}: ${a.trade_off} ${a.prefer_if}`)));
+  box.appendChild(alts);
+  box.appendChild(h("div", "sub", "Risks"));
+  box.appendChild(list(p.risks));
+  box.appendChild(h("div", "sub", "Reviewer note"));
+  box.appendChild(h("p", "", p.reviewer_note));
+  if (p.llm_error) box.appendChild(h("p", "error", "LLM fallback reason: " + p.llm_error));
+  if ((p.unverified_numbers || []).length) box.appendChild(h("p", "error", "Numbers not verified against the data: " + p.unverified_numbers.join(", ")));
+}
+
+$("generate-btn").addEventListener("click", generateDecision);
+$("approve-btn").addEventListener("click", () => submitReview("approve"));
+$("reject-btn").addEventListener("click", () => submitReview("reject"));
+$("plan-btn").addEventListener("click", loadRecoveryPlan);
 
 $("refresh").addEventListener("click",loadGraph);
 loadGraph();

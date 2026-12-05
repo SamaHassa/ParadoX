@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Decisions | PARADOX X</title>
+<link rel="icon" href="logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="app-header"></header>
+<main>
+<section class="page-head">
+  <div>
+    <h1>Decisions</h1>
+    <p>Choose a material and a strategy. The agents negotiate, you review the plan and approve or reject it.</p>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head"><h3>Decision workspace</h3><span id="decision-material">No material selected</span></div>
+  <div class="toolbar">
+    <select id="material-select" aria-label="Material" style="min-width:220px"><option>Loading…</option></select>
+    <select id="strategy" aria-label="Negotiation strategy">
+      <option value="balanced">Balanced</option>
+      <option value="customer_first">Customer first</option>
+      <option value="profit_first">Profit first</option>
+    </select>
+    <label><input type="checkbox" id="with-votes" checked> Agent voting round</label>
+    <button class="btn primary" id="generate-btn" disabled>Generate decision</button>
+    <button class="btn" id="saved-btn">Load saved decision</button>
+  </div>
+  <div class="message" id="decision-status">Choose a material, then select “Generate decision” to start the agent negotiation.</div>
+
+  <div id="decision-body" hidden>
+    <div class="dgrid" id="headline"></div>
+    <div class="dcols">
+      <div>
+        <div class="sub">Plan ranking <span id="chosen-plan" class="pill ok"></span></div>
+        <div class="table-scroll"><table class="tbl" id="ranking"></table></div>
+        <div class="sub" style="margin-top:18px">Allocation to orders</div>
+        <div class="table-scroll"><table class="tbl" id="allocation"></table></div>
+        <div class="sub" style="margin-top:18px">Supplier orders</div>
+        <div class="table-scroll"><table class="tbl" id="suppliers"></table></div>
+        <div id="warnings" class="message" style="padding-left:0"></div>
+      </div>
+      <div>
+        <div class="sub">Agent conversation</div>
+        <div class="chat" id="conversation"></div>
+      </div>
+    </div>
+
+    <div class="review">
+      <input type="text" id="reviewer" value="plant_manager" aria-label="Reviewer ID" style="max-width:190px">
+      <input type="text" id="reason" placeholder="Reason (required to reject)" aria-label="Reason">
+      <button class="btn ok" id="approve-btn">Approve</button>
+      <button class="btn bad" id="reject-btn">Reject</button>
+    </div>
+    <div class="message" id="review-status"></div>
+
+    <div class="block">
+      <div class="toolbar" style="padding:0 0 12px;border:0">
+        <select id="plan-lang" aria-label="Language"><option value="en">English</option><option value="ar">العربية</option></select>
+        <label><input type="checkbox" id="use-llm" checked> Use LLM explanation</label>
+        <button class="btn" id="plan-btn">Explain recovery plan</button>
+        <a class="btn accent" id="audit-link" href="audit.html">View audit log</a>
+      </div>
+      <div id="plan-box" class="plan message">Select “Explain recovery plan” for a plain-language explanation of this decision.</div>
+    </div>
+  </div>
+</section>
+
+<section class="panel mb">
+  <div class="panel-head"><h3>Crisis timeline</h3><span id="ev-count">—</span></div>
+  <div class="list" id="events"><div class="message" style="padding-left:0">Loading…</div></div>
+  <div class="hint" style="padding:0 20px 16px">To replan after an event, load or generate a decision above, then select Replan on that event.</div>
+</section>
+</main>
+<div class="footer">PARADOX X · Multi-Agent Supply Chain Recovery</div>
+<script src="common.js"></script>
+<script src="decisions.js"></script>
+</body>
+</html>

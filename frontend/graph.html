@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Dependency graph | PARADOX X</title>
+<link rel="icon" href="logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="app-header"></header>
+<main>
+<section class="page-head">
+  <div>
+    <h1>Dependency graph</h1>
+    <p>Each line links a material to a product that needs it. Select a material to see its downstream impact.</p>
+  </div>
+  <button class="btn" id="refresh">Refresh data</button>
+</section>
+
+<section class="grid-2">
+  <div class="panel">
+    <div class="panel-head"><h3>Material dependency network</h3><span id="graph-count">Loading graph…</span></div>
+    <div class="legend">
+      <span><i style="background:var(--primary-strong)"></i>Materials</span>
+      <span><i style="background:#e6a45c"></i>Products</span>
+      <span><i style="background:#c3d4df"></i>Dependencies</span>
+    </div>
+    <div class="graph-wrap"><svg id="graph" viewBox="0 0 1050 760" role="img" aria-label="Interactive material to product dependency graph"></svg></div>
+    <div class="message" id="graph-message">Loading dependency graph…</div>
+  </div>
+
+  <div class="stack">
+    <div class="panel">
+      <div class="panel-head"><h3>Material impact</h3><span>Live from the API</span></div>
+      <div class="select-wrap">
+        <select id="material-select" class="full" disabled aria-label="Material"><option>Select a material</option></select>
+        <div class="hint">Choose from the list or click a blue node in the graph.</div>
+      </div>
+      <div class="impact-grid">
+        <div class="mini"><span>Affected products</span><strong id="affected-products">—</strong></div>
+        <div class="mini"><span>Impacted orders</span><strong id="impacted-orders">—</strong></div>
+        <div class="mini"><span>Units at risk</span><strong id="units-risk">—</strong></div>
+        <div class="mini"><span>Profit at risk</span><strong class="profit" id="profit-risk">—</strong></div>
+      </div>
+      <div class="list">
+        <div class="sub">Affected products</div>
+        <div id="product-list" class="message" style="padding:0">Choose a material to run impact analysis.</div>
+      </div>
+      <div class="block" style="border-top:1px solid var(--line)">
+        <a class="btn primary" id="go-decide" href="decisions.html" hidden>Decide what to do</a>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="panel-head"><h3>System information</h3></div>
+      <div class="message" id="system-info">Waiting for graph data…</div>
+    </div>
+  </div>
+</section>
+</main>
+<div class="footer">PARADOX X · Multi-Agent Supply Chain Recovery</div>
+<script src="common.js"></script>
+<script src="graph.js"></script>
+</body>
+</html>

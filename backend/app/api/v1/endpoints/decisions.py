@@ -18,8 +18,10 @@ class GenerateRequest(BaseModel):
     reuse_round1: bool = False
 
 
+# Plain `def` (not `async def`) on purpose: the negotiation calls the LLM and blocks for minutes.
+# FastAPI runs plain functions in a thread pool, so /health, /dashboard and other requests keep working.
 @router.post("/{material_id}/generate")
-async def generate_decision(material_id: str, request: GenerateRequest):
+def generate_decision(material_id: str, request: GenerateRequest):
     try:
         decision = execute_negotiation(
             material_id=material_id,

@@ -1,13 +1,3 @@
-"""b8 Orchestrator + negotiation.
-
-Round 1: 4 agents propose (Positions) + the OR-Tools optimizer proposes a 5th plan.
-Score:   every plan goes through the same ruler (shared/scoring.py), Python only.
-Round 2: every agent sees the scoreboard and votes for one plan, with a reason and an objection.
-Pick:    Strategy Weights give each plan one number (lower = better). Votes break near-ties.
-Output:  a DecisionPackage for Member C (approve / reject screen).
-
-LLM decides (proposals, votes). Python calculates (scores, weights, final pick).
-"""
 import contextlib
 import io
 import json
@@ -15,9 +5,7 @@ import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-
 from crewai import Agent, Crew, Task
-
 from engine.optimizer import optimize_allocation
 from shared.data import sheet
 from shared.formatter import build_formatter_agent, build_format_task, parse_with_retry
@@ -27,19 +15,17 @@ from shared.schemas import (AllocationLine, DecisionPackage, PlanRank, Position,
                             SupplierAction, Vote)
 from shared.scoring import HORIZON_DAY, PlanScore, score_plan
 from shared.tools import check_position
-
 from agents.inventory import build_inventory_agent, build_inventory_task
 from agents.supplier import build_supplier_agent, build_supplier_task
 from agents.production import build_production_agent, build_production_task
 from agents.finance import build_finance_agent, build_finance_task
 
 ROOT = Path(__file__).resolve().parent.parent
-ROUND1_CACHE = ROOT / "data" / "round1_positions.json"   # rerun Round 2 without spending tokens on Round 1
-SAMPLE_OUT = ROOT / "data" / "sample_decision.json"      # the file Member C builds on
+ROUND1_CACHE = ROOT / "data" / "round1_positions.json"   
+SAMPLE_OUT = ROOT / "data" / "sample_decision.json"      
 
-NEAR_TIE = 0.05   # if the top plans are this close, the agents' votes decide
+NEAR_TIE = 0.05   
 
-# name -> (build agent, build task). Production and Finance also need the usable stock.
 AGENTS = {
     "inventory":  (build_inventory_agent,  lambda a, m, u: build_inventory_task(a, m)),
     "supplier":   (build_supplier_agent,   lambda a, m, u: build_supplier_task(a, m)),
@@ -48,7 +34,6 @@ AGENTS = {
 }
 
 
-# ---------------------------------------------------------------- helpers
 def usable_stock(material_id: str) -> int:
     inv = sheet("Inventory").set_index("Material ID")
     return int(inv.loc[material_id, "Usable Stock (above safety)"])
@@ -63,7 +48,6 @@ def strategy_weights(strategy: str) -> tuple[float, float, float]:
     return float(r["Weight: Delay"]), float(r["Weight: Cost"]), float(r["Red-Line Penalty"])
 
 
-# ---------------------------------------------------------------- Round 1
 def run_agent(name: str, material_id: str, usable: int, log: ConversationLog) -> Position | None:
     """One agent + Formatter -> a checked Position. Returns None if it fails, so one bad agent never stops the meeting."""
     build_agent, build_task = AGENTS[name]
@@ -144,7 +128,6 @@ def build_plans(positions: list[Position]) -> dict[str, Position]:
     return plans
 
 
-# ---------------------------------------------------------------- scoring with Strategy Weights
 def rank_plans(scores: list[PlanScore], strategy: str) -> list[PlanRank]:
     """One number per plan. Lower = better. Each part is divided by the worst plan, so it sits between 0 and 1."""
     w_delay, w_cost, red_line = strategy_weights(strategy)
@@ -175,7 +158,6 @@ def scoreboard(scores: list[PlanScore], ranks: list[PlanRank], show_weighted: bo
     return "\n".join(lines)
 
 
-# ---------------------------------------------------------------- Round 2: negotiation
 VOTE_RE = re.compile(r"VOTE:\s*([a-z_]+)", re.I)
 REASON_RE = re.compile(r"REASON:\s*(.+)", re.I)
 OBJECTION_RE = re.compile(r"OBJECTION:\s*(.+)", re.I)
@@ -207,7 +189,6 @@ def ask_vote(name: str, material_id: str, board: str, plan_names: list[str]) -> 
         print(f"[orchestrator] {name} vote failed: {err}")
         return None
 
-    # Python checks the LLM: the vote must name a real plan.
     vote = VOTE_RE.search(text)
     if not vote or vote.group(1).lower() not in plan_names:
         print(f"[orchestrator] {name} gave an invalid vote, ignored: {text[:120]}")
@@ -349,9 +330,6 @@ def run_negotiation(material_id: str = "MAT-009", strategy: str = "balanced",
 
 
 if __name__ == "__main__":
-    # python -m agents.orchestrator             -> full run (Round 1 + Round 2)
-    # python -m agents.orchestrator --reuse     -> reuse saved Round 1, only Round 2 calls the LLM
-    # python -m agents.orchestrator --no-votes  -> skip Round 2
     package = run_negotiation("MAT-009", "balanced",
                                 reuse_round1="--reuse" in sys.argv,
                                 with_votes="--no-votes" not in sys.argv)

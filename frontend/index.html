@@ -1,8 +1,4 @@
-﻿Index
- · HTML
-
-
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
@@ -113,6 +109,7 @@ select:focus{border-color:var(--cyan)}
 .plan[dir=rtl] ul{padding-left:0;padding-right:18px}
 .ok-text{color:var(--green)}
 @media(max-width:950px){.dgrid{grid-template-columns:repeat(2,1fr)}.dcols{grid-template-columns:1fr}}
+.mb{margin-top:18px}.rp{margin-left:10px;padding:3px 9px;font-size:10px}
 </style>
 </head>
 <body>
@@ -183,6 +180,13 @@ select:focus{border-color:var(--cyan)}
     </div>
   </section>
 
+  <section class="panel mb">
+    <div class="panel-head"><h3>Phantom Stock / Inventory</h3><span id="inv-count">—</span></div>
+    <div class="graph-wrap"><table class="tbl" id="inv"></table></div>
+    <div class="panel-head"><h3>Crisis timeline</h3><span id="ev-count">—</span></div>
+    <div class="products" id="events" style="padding-top:12px"></div>
+  </section>
+
   <section class="panel decision" id="decision-panel">
     <div class="panel-head"><h3>Decision Workspace</h3><span id="decision-material">No material selected</span></div>
     <div class="toolbar">
@@ -193,6 +197,7 @@ select:focus{border-color:var(--cyan)}
       </select>
       <label><input type="checkbox" id="with-votes" checked> Agent voting round</label>
       <button class="btn primary" id="generate-btn" disabled>Generate decision</button>
+      <button class="btn" id="saved-btn">Load saved decision</button>
     </div>
     <div class="message" id="decision-status">Select a material (graph node or list), then click “Generate decision” to start the agent negotiation.</div>
 
@@ -432,7 +437,7 @@ async function loadGraph() {
   }
 }
 
-
+$("refresh").addEventListener("click",()=>{loadGraph();loadInventory().catch(()=>{});});
 /* ===== Decision workspace (c8: backend <-> dashboard) ===== */
 const API_DEC = "/api/v1/decisions";
 let currentDecision = null;
@@ -624,7 +629,6 @@ async function loadRecoveryPlan() {
   if (!currentDecision) return;
   const material = currentDecision.material_id;
   const lang = $("plan-lang").value;
-  const box = $("plan-box");
   $("plan-btn").disabled = true;
   setStatus("plan-box", "Generating explanation…", "loading");
   try {
@@ -668,13 +672,69 @@ function renderPlan(p, lang) {
   if ((p.unverified_numbers || []).length) box.appendChild(h("p", "error", "Numbers not verified against the data: " + p.unverified_numbers.join(", ")));
 }
 
+/* ===== c8 additions: inventory, crisis timeline, saved decision, replan (b9) ===== */
+const API_DASH = "/api/v1/dashboard";
+
+async function loadInventory() {
+  const [inv, ev] = await Promise.all([api(API_DASH + "/inventory"), api(API_DASH + "/events")]);
+  fillTable("inv", ["Material", "On hand", "Usable", "Open demand", "Cover (d)", "Status"],
+    inv.items.map(i => [i.material_id + " · " + i.name, number(i.stock_on_hand), number(i.usable_stock), number(i.open_demand), String(i.days_of_cover), i.status]), [1, 2, 3, 4]);
+  $("inv-count").textContent = inv.total + " materials";
+  const box = $("events");
+  box.replaceChildren();
+  ev.items.forEach(e => {
+    const row = h("div", "product-row"), left = h("span", "", `Day ${e.day} · ${e.event_id} · ${e.description}`), right = h("span", "", e.triggers_replan ? "replan" : "log only");
+    if (e.triggers_replan && e.day > 0) {
+      const b = h("button", "btn rp", "Replan");
+      b.onclick = () => replanOn(e.event_id, b);
+      right.appendChild(b);
+    }
+    row.append(left, right);
+    box.appendChild(row);
+  });
+  $("ev-count").textContent = ev.total + " events";
+}
+
+function showDecisionFor(d, message) {
+  if (!graphData) return;
+  selectMaterial(d.material_id);          // highlights graph + impact; its sync part clears a decision of another material
+  currentDecision = d;
+  renderDecision(d);
+  setStatus("decision-status", message);
+}
+
+async function loadSavedDecision() {
+  try {
+    const data = await api(API_DASH + "/decision/latest");
+    showDecisionFor(data.decision, `Saved decision for ${data.decision.material_id} (strategy: ${data.decision.strategy}). Review it below, then approve or reject.`);
+  } catch (error) {
+    setStatus("decision-status", "Could not load saved decision: " + error.message, "error");
+  }
+}
+
+async function replanOn(eventId, button) {
+  if (!currentDecision) return setStatus("decision-status", "Load or generate a decision first, then replan.", "error");
+  button.disabled = true;
+  setStatus("decision-status", `Replanning after ${eventId}… agents re-open the meeting.`, "loading");
+  try {
+    const data = await api(`${API_DASH}/replan/${encodeURIComponent(eventId)}`, {
+      method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({fast: true, decision_data: currentDecision})
+    });
+    showDecisionFor(data.decision, `Replan after ${eventId} finished (replaces run ${data.decision.replanned_from || "—"}). Review the new decision.`);
+  } catch (error) {
+    setStatus("decision-status", "Replan failed: " + error.message, "error");
+  }
+  button.disabled = false;
+}
+
 $("generate-btn").addEventListener("click", generateDecision);
 $("approve-btn").addEventListener("click", () => submitReview("approve"));
 $("reject-btn").addEventListener("click", () => submitReview("reject"));
 $("plan-btn").addEventListener("click", loadRecoveryPlan);
+$("saved-btn").addEventListener("click", loadSavedDecision);
 
-$("refresh").addEventListener("click",loadGraph);
-loadGraph();
+loadGraph().then(() => { loadInventory().catch(e => { $("inv-count").textContent = e.message; }); });
 </script>
 </body>
 </html>

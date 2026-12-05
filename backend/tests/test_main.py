@@ -12,7 +12,8 @@ def test_root():
 
     assert response.json() == {
         "message": "Welcome to PARADOX X API",
-        "status": "running"
+        "status": "running",
+        "dashboard": "/dashboard"
     }
 
 
@@ -37,3 +38,20 @@ def test_app_exception():
             "details": None
         }
     }
+
+
+def test_dashboard_summary():
+    r = client.get("/api/v1/dashboard/summary")
+    assert r.status_code == 200
+    assert r.json()["materials_total"] == 12
+
+
+def test_dashboard_inventory_and_events():
+    assert client.get("/api/v1/dashboard/inventory").json()["total"] == 12
+    assert client.get("/api/v1/dashboard/events").status_code == 200
+
+
+def test_saved_decision_not_found():
+    r = client.get("/api/v1/dashboard/decision/nope")
+    assert r.status_code == 404
+    assert r.json()["error"]["code"] == "NOT_FOUND"

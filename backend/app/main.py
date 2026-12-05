@@ -3,7 +3,8 @@ from pathlib import Path
 from fastapi import FastAPI, Request
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse, FileResponse
+from fastapi.responses import JSONResponse, FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from app.core.exceptions import AppException
@@ -12,7 +13,8 @@ from app.core.config import settings
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
-DASHBOARD_PATH = PROJECT_ROOT / "frontend" / "index.html"
+FRONTEND_DIR = PROJECT_ROOT / "frontend"
+DASHBOARD_PATH = FRONTEND_DIR / "index.html"
 
 
 app = FastAPI(
@@ -98,7 +100,8 @@ async def dashboard():
             content={"detail": "Dashboard file not found"}
         )
 
-    return FileResponse(DASHBOARD_PATH)
+    # The dashboard is now several pages served from /ui/ (relative links need that base path)
+    return RedirectResponse(url="/ui/index.html")
 
 
 @app.get("/")
@@ -108,3 +111,8 @@ async def root():
         "status": "running",
         "dashboard": "/dashboard"
     }
+
+
+# Multi-page dashboard: /ui/index.html, /ui/graph.html, /ui/inventory.html, /ui/decisions.html, /ui/audit.html
+if FRONTEND_DIR.exists():
+    app.mount("/ui", StaticFiles(directory=FRONTEND_DIR, html=True), name="ui")

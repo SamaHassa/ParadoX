@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Inventory | PARADOX X</title>
+<link rel="icon" href="logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="app-header"></header>
+<main>
+<section class="page-head">
+  <div>
+    <h1>Inventory</h1>
+    <p>Phantom stock check: what the system says is on hand, what is usable above safety stock, and how long it lasts against open demand.</p>
+  </div>
+  <label class="toolbar" style="padding:0;border:0"><input type="checkbox" class="checkbox" id="only-risk"> Show only materials at risk</label>
+</section>
+<section class="panel">
+  <div class="panel-head"><h3>Phantom stock / inventory</h3><span id="inv-count">—</span></div>
+  <div class="table-scroll"><table class="tbl" id="inv"></table></div>
+  <div class="message" id="inv-msg" hidden></div>
+</section>
+</main>
+<div class="footer">PARADOX X · Multi-Agent Supply Chain Recovery</div>
+<script src="common.js"></script>
+<script src="inventory.js"></script>
+</body>
+</html>

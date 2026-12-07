@@ -1,4 +1,4 @@
-let currentDecision = store.decision, decisionBusy = false;
+let currentDecision = store.decision, decisionBusy = false, editing = false;
 const sel = $("material-select");
 const reviewDefault = "Select “Generate decision”";
 
@@ -39,6 +39,7 @@ async function generateDecision() {
 }
 
 function renderDecision(d) {
+  editing = false; $("modify-btn").textContent = "Modify"; $("cancel-modify-btn").style.display = "none";
   const hl = d.headline || {};
   const grid = $("headline"); grid.replaceChildren();
   [["Total penalty", money(hl.total_penalty_usd)], ["Late orders", number(hl.late_orders)], ["Unserved orders", number(hl.unserved_orders)],
@@ -65,25 +66,49 @@ function renderDecision(d) {
   $("decision-body").hidden = false;
 }
 
+function setEditing(on) {
+  if (!on) { if (currentDecision) renderDecision(currentDecision); return; }   // re-render = back to a read-only table
+  editing = true; $("modify-btn").textContent = "Save modification"; $("cancel-modify-btn").style.display = "";
+  document.querySelectorAll("#allocation tbody tr").forEach(tr => {
+    const cell = tr.children[1], input = h("input");
+    input.type = "number"; input.min = "0"; input.className = "alloc-input";
+    input.value = Number(cell.textContent.replace(/,/g, "")); input.dataset.order = tr.children[0].textContent;
+    input.style.cssText = "width:110px;text-align:right";
+    cell.replaceChildren(input);
+  });
+  setStatus("review-status", "Change the units in the allocation table, write a reason, then select “Save modification”. The total cannot be higher than the original.");
+}
+
 async function submitReview(action) {
   if (!currentDecision) return;
   const reason = $("reason").value.trim(), reviewer = $("reviewer").value.trim();
   if (!reviewer) return setStatus("review-status", "Reviewer ID is required.", "error");
   if (action === "reject" && !reason) return setStatus("review-status", "A reason is required to reject a decision.", "error");
-  const material = currentDecision.material_id;
-  $("approve-btn").disabled = $("reject-btn").disabled = true;
+  if (action === "modify" && !reason) return setStatus("review-status", "A reason is required to modify a decision.", "error");
+  let modified = null;
+  if (action === "modify") {
+    modified = [...document.querySelectorAll("#allocation input.alloc-input")]
+      .map(i => ({order_id: i.dataset.order, units: Math.round(Number(i.value))})).filter(x => x.units > 0);
+    if (!modified.length) return setStatus("review-status", "Give at least one order more than 0 units.", "error");
+  }
+  const material = currentDecision.material_id, buttons = ["approve-btn", "modify-btn", "reject-btn"];
+  buttons.forEach(id => $(id).disabled = true);
   setStatus("review-status", "Saving review…", "loading");
   try {
     const data = await api(`${API_DEC}/${encodeURIComponent(material)}/review`, {
       method: "POST", headers: {"Content-Type": "application/json"},
-      body: JSON.stringify({action, reviewer_id: reviewer, reason: reason || null, decision_data: currentDecision})
+      body: JSON.stringify({action, reviewer_id: reviewer, reason: reason || null, decision_data: currentDecision, modified_allocation: modified})
     });
+    if (action === "modify") {                       // the server returns the decision with the new allocation
+      currentDecision = data.review.decision_data; store.decision = currentDecision;
+      renderDecision(currentDecision);
+    }
     setStatus("review-status", "✓ " + data.message + " You can see it in the audit log.", "ok-text");
     $("reason").value = "";
   } catch (e) {
     setStatus("review-status", "Review failed: " + e.message, "error");
   } finally {
-    $("approve-btn").disabled = $("reject-btn").disabled = false;
+    buttons.forEach(id => $(id).disabled = false);
   }
 }
 
@@ -167,6 +192,8 @@ async function loadEvents() {
 $("generate-btn").addEventListener("click", generateDecision);
 $("approve-btn").addEventListener("click", () => submitReview("approve"));
 $("reject-btn").addEventListener("click", () => submitReview("reject"));
+$("modify-btn").addEventListener("click", () => editing ? submitReview("modify") : (currentDecision && setEditing(true)));
+$("cancel-modify-btn").addEventListener("click", () => { setEditing(false); setStatus("review-status", ""); });
 $("plan-btn").addEventListener("click", loadRecoveryPlan);
 $("saved-btn").addEventListener("click", loadSavedDecision);
 sel.addEventListener("change", () => onMaterialChosen(sel.value));

@@ -54,8 +54,10 @@
 
     <div class="review">
       <input type="text" id="reviewer" value="plant_manager" aria-label="Reviewer ID" style="max-width:190px">
-      <input type="text" id="reason" placeholder="Reason (required to reject)" aria-label="Reason">
+      <input type="text" id="reason" placeholder="Reason (required to reject or modify)" aria-label="Reason">
       <button class="btn ok" id="approve-btn">Approve</button>
+      <button class="btn" id="modify-btn">Modify</button>
+      <button class="btn" id="cancel-modify-btn" style="display:none">Cancel</button>
       <button class="btn bad" id="reject-btn">Reject</button>
     </div>
     <div class="message" id="review-status"></div>

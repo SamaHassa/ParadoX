@@ -4,7 +4,7 @@ from pydantic import BaseModel
 
 from app.core.exceptions import AppException
 from app.integrations.engine import decision_to_dict, execute_negotiation, pick_alert
-from app.services.shortage_monitor import get_material_alerts
+from engine.shortage_monitor import get_material_alerts  # repo root is on sys.path via app.integrations.engine
 
 router = APIRouter()
 

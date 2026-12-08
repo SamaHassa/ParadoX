@@ -1,10 +1,10 @@
-
+"""Shortage alerts: CRITICAL / WARNING / NORMAL for every material (used by the API and the agents)."""
 from pathlib import Path
 
 import pandas as pd
 
 
-PROJECT_ROOT = Path(__file__).resolve().parents[3]
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 
 WORKBOOK_PATH = (
     PROJECT_ROOT

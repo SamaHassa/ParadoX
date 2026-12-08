@@ -1,9 +1,14 @@
 
+"""Compare the three OR-Tools strategies (balanced / customer_first / profit_first) on MAT-009.
+
+Run from the repo root:  python -m evaluation.optimizer_strategies
+"""
 from pathlib import Path
 import pandas as pd
 from ortools.sat.python import cp_model
 
-WORKBOOK = Path("data/PARADOX_X_Factory_Data.xlsx")
+REPO = Path(__file__).resolve().parent.parent
+WORKBOOK = REPO / "data" / "PARADOX_X_Factory_Data.xlsx"
 MATERIAL_ID = "MAT-009"
 
 
@@ -157,7 +162,7 @@ def evaluate_strategies():
     print("\n=== PARADOX X: STRATEGY EVALUATION ===")
     print(report.to_string(index=False))
 
-    output = Path("engine/artifacts/strategy_evaluation.csv")
+    output = REPO / "evaluation" / "optimizer_strategies.csv"
     output.parent.mkdir(parents=True, exist_ok=True)
     report.to_csv(output, index=False)
 

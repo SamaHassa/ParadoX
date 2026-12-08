@@ -2,7 +2,7 @@
 const $ = id => document.getElementById(id);
 const number = v => Number(v || 0).toLocaleString("en-US");
 const money = v => "$" + Number(v || 0).toLocaleString("en-US", {maximumFractionDigits: 2});
-const API_GRAPH = "/api/v1/graph", API_DEC = "/api/v1/decisions", API_DASH = "/api/v1/dashboard";
+const API_GRAPH = "/api/v1/graph", API_DEC = "/api/v1/decisions", API_DASH = "/api/v1/dashboard", API_ALERTS = "/api/v1/alerts";
 
 function errMsg(body, fallback) {
   if (!body) return fallback;

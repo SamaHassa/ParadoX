@@ -75,6 +75,12 @@ select.full{width:100%}
 .btn.ok{border-color:var(--ok);color:var(--ok)}
 .btn.bad{border-color:var(--bad);color:var(--bad)}
 .btn.small{padding:5px 12px;font-size:12px}
+/* ---------- shortage alerts ---------- */
+.alert-banner{margin-bottom:20px;border:1px solid #ecb3bd;background:#fdf0f2;border-radius:16px;padding:14px 20px;box-shadow:var(--shadow)}
+.alert-banner h3{margin:0 0 8px;font-size:15px;color:var(--bad)}
+.alert-row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0;border-top:1px solid #f3d3d9}
+.alert-row:first-of-type{border-top:0}
+.alert-row .txt{font-size:13px}
 .pill{display:inline-block;font-size:11.5px;font-weight:500;padding:2px 10px;border-radius:999px;border:1px solid var(--line);color:var(--muted);background:var(--surface)}
 .pill.ok{color:var(--ok);border-color:#a9d8c6;background:#eefaf5}
 .pill.warn{color:var(--accent-strong);border-color:#f2cf9f;background:var(--accent-soft)}
@@ -127,6 +133,7 @@ select.full{width:100%}
 .msg .txt{white-space:pre-wrap;overflow-wrap:anywhere}
 .msg.inventory{border-color:var(--primary)}.msg.supplier{border-color:#9b8bd6}.msg.production{border-color:var(--accent)}
 .msg.finance{border-color:var(--ok)}.msg.optimizer{border-color:var(--text)}.msg.orchestrator{border-color:var(--bad)}
+.msg.alert_monitor{border-color:var(--bad);background:#fdf0f2}.msg.alert_monitor .who{color:var(--bad)}
 .review{display:flex;gap:10px;flex-wrap:wrap;align-items:center;padding:16px 20px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--surface2)}
 .review input[type=text]{flex:1;min-width:160px}
 .plan p{margin:0 0 10px;line-height:1.7}

@@ -4,3 +4,7 @@ openpyxl
 python-dotenv
 ortools
 networkx
+fastapi
+uvicorn
+httpx
+pytest

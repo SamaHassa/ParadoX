@@ -1,0 +1,7 @@
+plan,penalty_usd,late_orders,unserved_orders,lost_profit_usd,supplier_cost_usd,safety_stock_ok,score_balanced,score_customer_first,score_profit_first
+inventory_plan,131700,13,3,234200,143400,True,0.9818,0.9927,0.9708
+production_plan,121300,5,3,248500,143400,True,0.9605,0.9368,0.9842
+finance_plan,80700,13,4,131250,143400,True,0.6568,0.6304,0.6832
+optimizer_plan,55400,7,3,180999,143400,True,0.6242,0.5021,0.7463
+fcfs_rule,104700,8,3,234200,143400,True,0.8792,0.8287,0.9298
+earliest_due_rule,99700,6,3,234200,143400,True,0.8603,0.7983,0.9222

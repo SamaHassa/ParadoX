@@ -1,7 +1,7 @@
 
 from fastapi import APIRouter
 
-from app.api.v1.endpoints import health, decisions, recovery_plans, graph, dashboard
+from app.api.v1.endpoints import health, decisions, recovery_plans, graph, dashboard, alerts
 
 api_router = APIRouter()
 
@@ -31,4 +31,10 @@ api_router.include_router(
     dashboard.router,
     prefix="/dashboard",
     tags=["Dashboard"]
+)
+
+api_router.include_router(
+    alerts.router,
+    prefix="/alerts",
+    tags=["Shortage Alerts"]
 )

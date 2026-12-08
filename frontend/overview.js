@@ -1,3 +1,25 @@
+/* Shortage alerts (Member A's monitor) -> "Start recovery" opens the agents' meeting on the Decisions page */
+async function loadAlerts() {
+  const box = $("alert-banner");
+  try {
+    const data = await api(API_ALERTS + "/");
+    const hot = data.alerts.filter(a => a.severity !== "NORMAL");
+    if (!hot.length) { box.hidden = true; return; }
+    box.replaceChildren(h("h3", "", `⚠ ${data.summary.critical} critical · ${data.summary.warning} warning shortage alert(s)`));
+    hot.forEach(a => {
+      const row = h("div", "alert-row"), left = h("div", "txt");
+      left.append(h("span", "pill " + (a.severity === "CRITICAL" ? "bad" : "warn"), a.severity), document.createTextNode(
+        ` ${a.material_id} · ${a.material}: needs ${number(a.open_demand)} ${a.unit}, usable ${number(a.usable_stock)}, ` +
+        `incoming ${number(a.incoming_qty)} → still missing ${number(a.projected_gap)}`));
+      const btn = h("a", "btn small primary", "Start recovery");
+      btn.href = "decisions.html?alert=" + encodeURIComponent(a.material_id);
+      row.append(left, btn); box.appendChild(row);
+    });
+    box.hidden = false;
+  } catch (e) { box.hidden = true; }
+}
+loadAlerts();
+
 (async function () {
   try {
     const [g, sum, inv] = await Promise.all([api(API_GRAPH + "/"), api(API_DASH + "/summary"), api(API_DASH + "/inventory")]);

@@ -57,6 +57,7 @@ class DecisionPackage(BaseModel):
     warnings: list[str] = Field(default_factory=list)
     run_id: str = ""
     trigger_event: dict | None = Field(default=None, description="b9: the event that caused this replan, if any")
+    trigger_alert: dict | None = Field(default=None, description="The shortage alert that opened this meeting, if any")
     replanned_from: str = Field(default="", description="b9: run_id of the decision this one replaces")
     conversation: list[LogEntry] = Field(default_factory=list, description="b10: the whole meeting, in order")
     created_at: str

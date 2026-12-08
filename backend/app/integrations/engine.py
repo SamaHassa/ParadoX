@@ -5,7 +5,7 @@ PROJECT_ROOT = Path(__file__).resolve().parents[3]
 if str(PROJECT_ROOT) not in sys.path:
     sys.path.insert(0, str(PROJECT_ROOT))
 
-from agents.orchestrator import run_negotiation
+from agents.orchestrator import pick_alert, run_negotiation
 from agents.replanner import replan
 from shared.data import load_data
 from shared.events import get_event
@@ -17,12 +17,14 @@ def execute_negotiation(
     strategy="balanced",
     with_votes=True,
     reuse_round1=False,
+    trigger_alert=None,
 ) -> DecisionPackage:
     return run_negotiation(
         material_id=material_id,
         strategy=strategy,
         with_votes=with_votes,
         reuse_round1=reuse_round1,
+        trigger_alert=trigger_alert,
     )
 
 

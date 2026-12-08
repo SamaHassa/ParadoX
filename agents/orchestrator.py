@@ -248,13 +248,38 @@ def build_warnings(chosen: PlanScore, plan: Position, positions: list[Position],
     return warnings
 
 
+# ---------------------------------------------------------------- alerts -> agents
+def log_alert(log: ConversationLog, alert: dict) -> None:
+    """The alert is the first message of the meeting, so the human sees WHY the agents started."""
+    unit = alert.get("unit", "units")
+    log.add("detect", "alert_monitor", "event",
+            f"{alert.get('severity', 'ALERT')} alert for {alert['material_id']} ({alert.get('material', '')}): "
+            f"open demand {alert.get('open_demand', 0):,.0f} {unit}, usable stock {alert.get('usable_stock', 0):,.0f}, "
+            f"incoming {alert.get('incoming_qty', 0):,.0f}. Still missing after deliveries: "
+            f"{alert.get('projected_gap', 0):,.0f} {unit}. The recovery meeting opens automatically.",
+            **alert)
+
+
+def pick_alert(alerts: list[dict], material_id: str | None = None) -> dict | None:
+    """The alert to act on: the one for material_id, or else the worst one (alerts come sorted, worst first).
+    NORMAL means nothing to fix, so it never opens a meeting."""
+    actionable = [a for a in alerts if a.get("severity") in ("CRITICAL", "WARNING")]
+    if material_id:
+        actionable = [a for a in actionable if a.get("material_id") == material_id]
+    return actionable[0] if actionable else None
+
+
 # ---------------------------------------------------------------- the one function the API calls
 def run_negotiation(material_id: str = "MAT-009", strategy: str = "balanced",
                     reuse_round1: bool = False, with_votes: bool = True,
                     log: ConversationLog | None = None, workbook: Path | None = None,
-                    positions: list[Position] | None = None) -> DecisionPackage:
-    """positions: b9 fast replan passes the old agent proposals (Python re-scores them in the new world)."""
+                    positions: list[Position] | None = None,
+                    trigger_alert: dict | None = None) -> DecisionPackage:
+    """positions: b9 fast replan passes the old agent proposals (Python re-scores them in the new world).
+    trigger_alert: the shortage alert (Member A's monitor) that opened this meeting, if any."""
     log = log or ConversationLog()
+    if trigger_alert:
+        log_alert(log, trigger_alert)
     print(f"\n[orchestrator] Round 1: proposals for {material_id} ({strategy})")
     log.add("round1", "orchestrator", "event",
             f"Meeting opened: shortage of {material_id}, strategy '{strategy}'. Each agent proposes a plan.",
@@ -324,15 +349,25 @@ def run_negotiation(material_id: str = "MAT-009", strategy: str = "balanced",
         votes=votes,
         warnings=warnings,
         run_id=log.run_id,
+        trigger_alert=trigger_alert,
         conversation=log.entries,
         created_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
     )
 
 
 if __name__ == "__main__":
-    package = run_negotiation("MAT-009", "balanced",
+    material, alert = "MAT-009", None
+    if "--from-alert" in sys.argv:          # let Member A's shortage monitor choose the material
+        sys.path.insert(0, str(ROOT / "backend"))
+        from app.services.shortage_monitor import get_material_alerts
+        alert = pick_alert(get_material_alerts())
+        if alert is None:
+            sys.exit("No CRITICAL or WARNING alert: nothing to recover.")
+        material = alert["material_id"]
+    package = run_negotiation(material, "balanced",
                                 reuse_round1="--reuse" in sys.argv,
-                                with_votes="--no-votes" not in sys.argv)
+                                with_votes="--no-votes" not in sys.argv,
+                                trigger_alert=alert)
     SAMPLE_OUT.write_text(package.model_dump_json(indent=2), encoding="utf-8")
     print(f"\nChosen plan: {package.chosen_plan}")
     print("Headline:", package.headline)

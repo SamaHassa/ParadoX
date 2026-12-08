@@ -17,13 +17,18 @@ function clearDecision() {
   $("reason").value = "";
 }
 
+const alertMaterial = new URLSearchParams(location.search).get("alert");   // set when opened from an alert
+
 async function generateDecision() {
   const material = sel.value;
+  const fromAlert = alertMaterial && alertMaterial === material;
   if (!material || decisionBusy) return;
   decisionBusy = true; $("generate-btn").disabled = true; $("decision-body").hidden = true;
   setStatus("decision-status", `Agents are negotiating over ${material}… this calls the LLM and can take up to a minute.`, "loading");
   try {
-    const data = await api(`${API_DEC}/${encodeURIComponent(material)}/generate`, {
+    const url = fromAlert ? `${API_ALERTS}/${encodeURIComponent(material)}/start-recovery`
+                          : `${API_DEC}/${encodeURIComponent(material)}/generate`;
+    const data = await api(url, {
       method: "POST", headers: {"Content-Type": "application/json"},
       body: JSON.stringify({strategy: $("strategy").value, with_votes: $("with-votes").checked, reuse_round1: false})
     });
@@ -202,7 +207,11 @@ sel.addEventListener("change", () => onMaterialChosen(sel.value));
   try { await fillMaterialSelect(sel, currentDecision ? currentDecision.material_id : store.material); }
   catch (e) { setStatus("decision-status", "Could not load materials: " + e.message, "error"); }
   onMaterialChosen(sel.value);
-  if (new URLSearchParams(location.search).get("saved")) await loadSavedDecision();
+  if (alertMaterial) {
+    sel.value = alertMaterial; onMaterialChosen(alertMaterial);
+    if (sel.value === alertMaterial) await generateDecision();   // alert -> agents start right away
+  }
+  else if (new URLSearchParams(location.search).get("saved")) await loadSavedDecision();
   else if (currentDecision && currentDecision.material_id === sel.value) {
     renderDecision(currentDecision);
     setStatus("decision-status", `Showing your last decision for ${sel.value}. Review it below, then approve or reject.`);

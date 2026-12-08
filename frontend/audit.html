@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Audit log | PARADOX X</title>
+<link rel="icon" href="logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="app-header"></header>
+<main>
+<section class="page-head">
+  <div>
+    <h1>Audit log</h1>
+    <p>Every approval and rejection for the selected material: when it happened, who reviewed it and why.</p>
+  </div>
+  <a class="btn primary" href="decisions.html">Go to decisions</a>
+</section>
+<section class="panel">
+  <div class="toolbar">
+    <select id="material-select" aria-label="Material" style="min-width:240px"><option>Loading…</option></select>
+    <span class="pill" id="audit-count">0 entries</span>
+  </div>
+  <div class="table-scroll"><table class="tbl" id="audit"></table></div>
+  <div class="message" id="audit-msg">Choose a material to see its audit log.</div>
+</section>
+</main>
+<div class="footer">PARADOX X · Multi-Agent Supply Chain Recovery</div>
+<script src="common.js"></script>
+<script src="audit.js"></script>
+</body>
+</html>

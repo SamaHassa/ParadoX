@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Overview | PARADOX X</title>
+<link rel="icon" href="logo-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header id="app-header"></header>
+<main>
+<section class="page-head">
+  <div>
+    <h1>Overview</h1>
+    <p>See where the supply chain stands, then follow the four steps below to turn a disruption into an approved recovery plan.</p>
+  </div>
+</section>
+
+<section class="alert-banner" id="alert-banner" hidden></section>
+
+<section class="grid-4">
+  <div class="card"><div class="stat-label">Materials tracked</div><div class="stat-value" id="s-materials">—</div><div class="stat-note">Raw materials in the graph</div></div>
+  <div class="card"><div class="stat-label">Products</div><div class="stat-value" id="s-products">—</div><div class="stat-note">Depend on those materials</div></div>
+  <div class="card tint-b"><div class="stat-label">Materials at risk</div><div class="stat-value" id="s-risk">—</div><div class="stat-note">Stock status is not OK</div></div>
+  <div class="card tint-a"><div class="stat-label">Crisis events</div><div class="stat-value" id="s-events">—</div><div class="stat-note">Events that trigger a replan</div></div>
+</section>
+
+
+<section class="grid-2">
+  <div class="panel">
+    <div class="panel-head"><h3>Materials that need attention</h3><a class="btn small" href="inventory.html">Open inventory</a></div>
+    <div class="table-scroll"><table class="tbl" id="risk-tbl"></table></div>
+  </div>
+  <div class="panel">
+    <div class="panel-head"><h3>Latest saved decision</h3></div>
+    <div class="list" id="latest"><div class="message">Loading…</div></div>
+  </div>
+</section>
+</main>
+<div class="footer">PARADOX X · Multi-Agent Supply Chain Recovery</div>
+<script src="common.js"></script>
+<script src="overview.js"></script>
+</body>
+</html>

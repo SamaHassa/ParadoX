@@ -1,3 +1,10 @@
-crewai[google-genai,litellm]
+crewai[litellm]
+pandas
+openpyxl
 python-dotenv
-python
+ortools
+networkx
+fastapi
+uvicorn
+httpx
+pytest

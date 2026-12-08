@@ -70,6 +70,23 @@ Result with the balanced strategy:
 | Units fulfilled | 61.1% | 89.4% |
 | Unfinished orders | 15 / 20 | 5 / 20 |
 
+**Agent evaluation** (`python -m evaluation.agents_eval`, report in `evaluation/agents_eval_report.md`). It scores every agent's plan against two rule baselines (first-come-first-served and earliest-due-date) and the optimizer. It also checks role fidelity, tests the Supplier agent against simple alternatives, and checks whether the votes follow each agent's own goal. Results on the saved run:
+- **Role fidelity is 4/4:**
+  - Inventory keeps safety stock.
+  - Production has the fewest late orders.
+  - Finance loses the least profit.
+  - No agent allocates more than the usable stock.
+- **The Supplier agent's order beats the alternatives** (balanced score 0.54):
+  - ordering nothing: 1.00
+  - all from the fastest supplier: 0.56
+  - all from the cheapest supplier: 0.64
+- **Votes:** 4 of 4 follow the voter's own goal, and only 1 of 4 matches the final winner, so the voters do not just copy it.
+- **No single agent wins alone.** The Inventory and Production plans are worse than the simple rules on penalties, because each one optimizes only its own goal. The plan that wins (optimizer + Supplier agent) cuts penalties by 47% compared with first-come-first-served. That is why the system combines the agents' plans, scores them and lets them negotiate.
+- `--runs N` runs N live negotiations and adds:
+  - how often agents produce valid plans
+  - how often the Formatter succeeds on the first try
+  - whether the same plan is chosen in every run
+
 ---
 
 ## Architecture
@@ -124,7 +141,13 @@ python -m agents.orchestrator --reuse         # reuse cached round-1 proposals (
 python -m agents.replanner --timeline --fast  # replay the 8 events, re-scoring old proposals
 ```
 
-**5. Tests**
+**5. Evaluate the agents**
+```bash
+python -m evaluation.agents_eval            # offline, on the saved decision (no LLM calls)
+python -m evaluation.agents_eval --runs 3   # 3 live negotiations: validity, retries, stability
+```
+
+**6. Tests**
 ```bash
 cd backend
 python -m pytest -q

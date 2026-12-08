@@ -53,6 +53,10 @@ def _safe(text: str) -> str:
     return str(text).replace("{", "(").replace("}", ")")
 
 
+# Evaluation: one record per parse (how many tries the Formatter needed). Read by evaluation/agents_eval.py.
+RETRY_STATS: list[dict] = []
+
+
 def parse_with_retry(result, formatter: Agent, agent_name: str, retries: int = 2) -> Position:
     """Parse the Formatter's JSON. If Pydantic rejects it, show the Formatter the exact error and ask again.
 
@@ -62,9 +66,12 @@ def parse_with_retry(result, formatter: Agent, agent_name: str, retries: int = 2
     analysis = result.tasks_output[0].raw  # the analysis agent's plain text (first task)
     for attempt in range(retries + 1):
         try:
-            return parse_position(text)
+            position = parse_position(text)
+            RETRY_STATS.append({"agent": agent_name, "attempts": attempt + 1, "ok": True})
+            return position
         except (ValueError, ValidationError) as err:
             if attempt == retries:
+                RETRY_STATS.append({"agent": agent_name, "attempts": attempt + 1, "ok": False})
                 raise
             print(f"[Formatter retry {attempt + 1}] JSON was invalid: {err}")
             fix = Task(

@@ -1,0 +1,1047 @@
+{
+  "comparison_scope": {
+    "horizon_days": 30,
+    "events": "disabled for both",
+    "production_simulation": "same simulator and same workbook",
+    "ai_schedule_assumption": "allocated MAT-009 quantity descending, then due day; non-allocated orders follow due day",
+    "waste_definition": "material value consumed by orders that did not complete",
+    "cost_definition": "penalty + lost profit; total economic cost adds incremental supplier purchase cost"
+  },
+  "baseline": {
+    "strategy": "fcfs_baseline",
+    "assumptions": {
+      "horizon_days": 30,
+      "respect_safety_stock": true,
+      "queue_order": "arrival_day, then Order ID",
+      "events_applied": [],
+      "events_disabled_for_fair_comparison": true,
+      "ai_ordering": "arrival day, then Order ID"
+    },
+    "metrics": {
+      "total_delay_days": 353,
+      "avg_delay_days": 17.65,
+      "penalty_cost_usd": 1320000.0,
+      "lost_profit_usd": 567980.0,
+      "total_cost_usd": 1887980.0,
+      "waste_usd": 414719.38,
+      "profit_earned_usd": 1181020.0,
+      "units_fulfilment_pct": 61.1,
+      "on_time_fulfilment_pct": 39.7,
+      "orders_on_time": 1,
+      "orders_late": 4,
+      "orders_unfinished": 15,
+      "orders_total": 20,
+      "incremental_supplier_cost_usd": 0.0,
+      "total_economic_cost_usd": 1887980.0
+    },
+    "orders": [
+      {
+        "order_id": "ORD-001",
+        "product_id": "PROD-001",
+        "customer": "RetailCo",
+        "qty": 1500,
+        "produced": 1500,
+        "due_day": 5,
+        "completion_day": 6,
+        "delay_days": 1,
+        "status": "late",
+        "penalty_usd": 8000.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-002",
+        "product_id": "PROD-001",
+        "customer": "TelecomOne",
+        "qty": 1000,
+        "produced": 1000,
+        "due_day": 9,
+        "completion_day": 9,
+        "delay_days": 0,
+        "status": "on_time",
+        "penalty_usd": 0.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-003",
+        "product_id": "PROD-002",
+        "customer": "TelecomOne",
+        "qty": 2500,
+        "produced": 2500,
+        "due_day": 2,
+        "completion_day": 9,
+        "delay_days": 7,
+        "status": "late",
+        "penalty_usd": 28000.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-004",
+        "product_id": "PROD-002",
+        "customer": "MobileHub",
+        "qty": 1500,
+        "produced": 1433,
+        "due_day": 8,
+        "completion_day": null,
+        "delay_days": 22,
+        "status": "unfinished",
+        "penalty_usd": 55000.0,
+        "lost_profit_usd": 3685.0,
+        "waste_usd": 132725.18
+      },
+      {
+        "order_id": "ORD-005",
+        "product_id": "PROD-003",
+        "customer": "Launch Event",
+        "qty": 600,
+        "produced": 400,
+        "due_day": 10,
+        "completion_day": null,
+        "delay_days": 20,
+        "status": "unfinished",
+        "penalty_usd": 400000.0,
+        "lost_profit_usd": 64000.0,
+        "waste_usd": 66492.0
+      },
+      {
+        "order_id": "ORD-006",
+        "product_id": "PROD-004",
+        "customer": "EduTabs",
+        "qty": 900,
+        "produced": 900,
+        "due_day": 6,
+        "completion_day": 9,
+        "delay_days": 3,
+        "status": "late",
+        "penalty_usd": 7500.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-007",
+        "product_id": "PROD-005",
+        "customer": "DesignPro",
+        "qty": 500,
+        "produced": 500,
+        "due_day": 7,
+        "completion_day": 9,
+        "delay_days": 2,
+        "status": "late",
+        "penalty_usd": 8000.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-008",
+        "product_id": "PROD-006",
+        "customer": "EduLaptops",
+        "qty": 800,
+        "produced": 600,
+        "due_day": 7,
+        "completion_day": null,
+        "delay_days": 23,
+        "status": "unfinished",
+        "penalty_usd": 138000.0,
+        "lost_profit_usd": 38000.0,
+        "waste_usd": 81073.8
+      },
+      {
+        "order_id": "ORD-009",
+        "product_id": "PROD-007",
+        "customer": "GameZone",
+        "qty": 300,
+        "produced": 264,
+        "due_day": 9,
+        "completion_day": null,
+        "delay_days": 21,
+        "status": "unfinished",
+        "penalty_usd": 105000.0,
+        "lost_profit_usd": 9360.0,
+        "waste_usd": 45335.14
+      },
+      {
+        "order_id": "ORD-010",
+        "product_id": "PROD-008",
+        "customer": "HomeMart",
+        "qty": 400,
+        "produced": 250,
+        "due_day": 6,
+        "completion_day": null,
+        "delay_days": 24,
+        "status": "unfinished",
+        "penalty_usd": 48000.0,
+        "lost_profit_usd": 10500.0,
+        "waste_usd": 27773.75
+      },
+      {
+        "order_id": "ORD-011",
+        "product_id": "PROD-009",
+        "customer": "HomeMart",
+        "qty": 500,
+        "produced": 120,
+        "due_day": 6,
+        "completion_day": null,
+        "delay_days": 24,
+        "status": "unfinished",
+        "penalty_usd": 120000.0,
+        "lost_profit_usd": 87400.0,
+        "waste_usd": 15852.6
+      },
+      {
+        "order_id": "ORD-012",
+        "product_id": "PROD-010",
+        "customer": "GameZone",
+        "qty": 600,
+        "produced": 300,
+        "due_day": 5,
+        "completion_day": null,
+        "delay_days": 25,
+        "status": "unfinished",
+        "penalty_usd": 62500.0,
+        "lost_profit_usd": 22500.0,
+        "waste_usd": 32674.5
+      },
+      {
+        "order_id": "ORD-013",
+        "product_id": "PROD-011",
+        "customer": "AudioWorld",
+        "qty": 800,
+        "produced": 311,
+        "due_day": 8,
+        "completion_day": null,
+        "delay_days": 22,
+        "status": "unfinished",
+        "penalty_usd": 22000.0,
+        "lost_profit_usd": 19560.0,
+        "waste_usd": 12761.89
+      },
+      {
+        "order_id": "ORD-014",
+        "product_id": "PROD-012",
+        "customer": "CoolHomes",
+        "qty": 600,
+        "produced": 0,
+        "due_day": 4,
+        "completion_day": null,
+        "delay_days": 26,
+        "status": "unfinished",
+        "penalty_usd": 78000.0,
+        "lost_profit_usd": 72000.0,
+        "waste_usd": 0
+      },
+      {
+        "order_id": "ORD-015",
+        "product_id": "PROD-013",
+        "customer": "CoolHomes",
+        "qty": 500,
+        "produced": 0,
+        "due_day": 6,
+        "completion_day": null,
+        "delay_days": 24,
+        "status": "unfinished",
+        "penalty_usd": 48000.0,
+        "lost_profit_usd": 40000.0,
+        "waste_usd": 0
+      },
+      {
+        "order_id": "ORD-016",
+        "product_id": "PROD-014",
+        "customer": "CoolHomes",
+        "qty": 300,
+        "produced": 0,
+        "due_day": 12,
+        "completion_day": null,
+        "delay_days": 18,
+        "status": "unfinished",
+        "penalty_usd": 21600.0,
+        "lost_profit_usd": 21000.0,
+        "waste_usd": 0
+      },
+      {
+        "order_id": "ORD-017",
+        "product_id": "PROD-015",
+        "customer": "ClimateCo",
+        "qty": 700,
+        "produced": 0,
+        "due_day": 5,
+        "completion_day": null,
+        "delay_days": 25,
+        "status": "unfinished",
+        "penalty_usd": 87500.0,
+        "lost_profit_usd": 66500.0,
+        "waste_usd": 0
+      },
+      {
+        "order_id": "ORD-018",
+        "product_id": "PROD-016",
+        "customer": "KitchenPlus",
+        "qty": 1200,
+        "produced": 1,
+        "due_day": 7,
+        "completion_day": null,
+        "delay_days": 23,
+        "status": "unfinished",
+        "penalty_usd": 18400.0,
+        "lost_profit_usd": 29975.0,
+        "waste_usd": 30.54
+      },
+      {
+        "order_id": "ORD-019",
+        "product_id": "PROD-017",
+        "customer": "CleanHouse",
+        "qty": 900,
+        "produced": 0,
+        "due_day": 6,
+        "completion_day": null,
+        "delay_days": 24,
+        "status": "unfinished",
+        "penalty_usd": 36000.0,
+        "lost_profit_usd": 49500.0,
+        "waste_usd": 0
+      },
+      {
+        "order_id": "ORD-020",
+        "product_id": "PROD-018",
+        "customer": "KitchenPlus",
+        "qty": 400,
+        "produced": 0,
+        "due_day": 11,
+        "completion_day": null,
+        "delay_days": 19,
+        "status": "unfinished",
+        "penalty_usd": 28500.0,
+        "lost_profit_usd": 34000.0,
+        "waste_usd": 0
+      }
+    ],
+    "daily_production": [
+      {
+        "day": 0,
+        "order_id": "ORD-001",
+        "units": 800
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-003",
+        "units": 1500
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-005",
+        "units": 200
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-006",
+        "units": 500
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-007",
+        "units": 300
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-008",
+        "units": 300
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-009",
+        "units": 150
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-010",
+        "units": 250
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-011",
+        "units": 120
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-012",
+        "units": 300
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-013",
+        "units": 310
+      },
+      {
+        "day": 2,
+        "order_id": "ORD-001",
+        "units": 500
+      },
+      {
+        "day": 5,
+        "order_id": "ORD-001",
+        "units": 200
+      },
+      {
+        "day": 5,
+        "order_id": "ORD-002",
+        "units": 600
+      },
+      {
+        "day": 5,
+        "order_id": "ORD-003",
+        "units": 933
+      },
+      {
+        "day": 5,
+        "order_id": "ORD-018",
+        "units": 1
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-002",
+        "units": 400
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-003",
+        "units": 67
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-004",
+        "units": 1433
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-005",
+        "units": 200
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-006",
+        "units": 400
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-007",
+        "units": 200
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-008",
+        "units": 300
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-009",
+        "units": 114
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-013",
+        "units": 1
+      }
+    ],
+    "final_stock": {
+      "MAT-001": 9299.8,
+      "MAT-002": 6163.4,
+      "MAT-003": 15163.3,
+      "MAT-004": 72977.9,
+      "MAT-005": 6679.5,
+      "MAT-006": 37245.0,
+      "MAT-007": 4783.0,
+      "MAT-008": 13561.0,
+      "MAT-009": 0.0,
+      "MAT-010": 2288.0,
+      "MAT-011": 9952.9,
+      "MAT-012": 6250.0
+    }
+  },
+  "ai_decision": {
+    "strategy": "ai_decision_optimizer_plan",
+    "assumptions": {
+      "horizon_days": 30,
+      "respect_safety_stock": true,
+      "queue_order": "arrival_day, then Order ID",
+      "events_applied": [],
+      "events_disabled_for_fair_comparison": true,
+      "ai_ordering": "allocated MAT-009 quantity descending, then due day; non-allocated orders follow due day"
+    },
+    "metrics": {
+      "total_delay_days": 143,
+      "avg_delay_days": 7.15,
+      "penalty_cost_usd": 344600.0,
+      "lost_profit_usd": 133670.0,
+      "total_cost_usd": 478270.0,
+      "waste_usd": 87369.18,
+      "profit_earned_usd": 1615330.0,
+      "units_fulfilment_pct": 89.4,
+      "on_time_fulfilment_pct": 49.4,
+      "orders_on_time": 4,
+      "orders_late": 11,
+      "orders_unfinished": 5,
+      "orders_total": 20,
+      "incremental_supplier_cost_usd": 143400.0,
+      "total_economic_cost_usd": 621670.0
+    },
+    "orders": [
+      {
+        "order_id": "ORD-003",
+        "product_id": "PROD-002",
+        "customer": "TelecomOne",
+        "qty": 2500,
+        "produced": 2500,
+        "due_day": 2,
+        "completion_day": 6,
+        "delay_days": 4,
+        "status": "late",
+        "penalty_usd": 16000.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-005",
+        "product_id": "PROD-003",
+        "customer": "Launch Event",
+        "qty": 600,
+        "produced": 600,
+        "due_day": 10,
+        "completion_day": 7,
+        "delay_days": 0,
+        "status": "on_time",
+        "penalty_usd": 0.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-011",
+        "product_id": "PROD-009",
+        "customer": "HomeMart",
+        "qty": 500,
+        "produced": 500,
+        "due_day": 6,
+        "completion_day": 11,
+        "delay_days": 5,
+        "status": "late",
+        "penalty_usd": 25000.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-014",
+        "product_id": "PROD-012",
+        "customer": "CoolHomes",
+        "qty": 600,
+        "produced": 600,
+        "due_day": 4,
+        "completion_day": 9,
+        "delay_days": 5,
+        "status": "late",
+        "penalty_usd": 15000.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-018",
+        "product_id": "PROD-016",
+        "customer": "KitchenPlus",
+        "qty": 1200,
+        "produced": 1200,
+        "due_day": 7,
+        "completion_day": 7,
+        "delay_days": 0,
+        "status": "on_time",
+        "penalty_usd": 0.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-001",
+        "product_id": "PROD-001",
+        "customer": "RetailCo",
+        "qty": 1500,
+        "produced": 1500,
+        "due_day": 5,
+        "completion_day": 6,
+        "delay_days": 1,
+        "status": "late",
+        "penalty_usd": 8000.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-015",
+        "product_id": "PROD-013",
+        "customer": "CoolHomes",
+        "qty": 500,
+        "produced": 500,
+        "due_day": 6,
+        "completion_day": 9,
+        "delay_days": 3,
+        "status": "late",
+        "penalty_usd": 6000.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-019",
+        "product_id": "PROD-017",
+        "customer": "CleanHouse",
+        "qty": 900,
+        "produced": 900,
+        "due_day": 6,
+        "completion_day": 9,
+        "delay_days": 3,
+        "status": "late",
+        "penalty_usd": 4500.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-002",
+        "product_id": "PROD-001",
+        "customer": "TelecomOne",
+        "qty": 1000,
+        "produced": 1000,
+        "due_day": 9,
+        "completion_day": 9,
+        "delay_days": 0,
+        "status": "on_time",
+        "penalty_usd": 0.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-004",
+        "product_id": "PROD-002",
+        "customer": "MobileHub",
+        "qty": 1500,
+        "produced": 1500,
+        "due_day": 8,
+        "completion_day": 9,
+        "delay_days": 1,
+        "status": "late",
+        "penalty_usd": 2500.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-006",
+        "product_id": "PROD-004",
+        "customer": "EduTabs",
+        "qty": 900,
+        "produced": 900,
+        "due_day": 6,
+        "completion_day": 9,
+        "delay_days": 3,
+        "status": "late",
+        "penalty_usd": 7500.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-007",
+        "product_id": "PROD-005",
+        "customer": "DesignPro",
+        "qty": 500,
+        "produced": 500,
+        "due_day": 7,
+        "completion_day": 9,
+        "delay_days": 2,
+        "status": "late",
+        "penalty_usd": 8000.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-008",
+        "product_id": "PROD-006",
+        "customer": "EduLaptops",
+        "qty": 800,
+        "produced": 800,
+        "due_day": 7,
+        "completion_day": 11,
+        "delay_days": 4,
+        "status": "late",
+        "penalty_usd": 24000.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-009",
+        "product_id": "PROD-007",
+        "customer": "GameZone",
+        "qty": 300,
+        "produced": 300,
+        "due_day": 9,
+        "completion_day": 9,
+        "delay_days": 0,
+        "status": "on_time",
+        "penalty_usd": 0.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-010",
+        "product_id": "PROD-008",
+        "customer": "HomeMart",
+        "qty": 400,
+        "produced": 400,
+        "due_day": 6,
+        "completion_day": 9,
+        "delay_days": 3,
+        "status": "late",
+        "penalty_usd": 6000.0,
+        "lost_profit_usd": 0.0,
+        "waste_usd": 0.0
+      },
+      {
+        "order_id": "ORD-012",
+        "product_id": "PROD-010",
+        "customer": "GameZone",
+        "qty": 600,
+        "produced": 594,
+        "due_day": 5,
+        "completion_day": null,
+        "delay_days": 25,
+        "status": "unfinished",
+        "penalty_usd": 62500.0,
+        "lost_profit_usd": 450.0,
+        "waste_usd": 64695.51
+      },
+      {
+        "order_id": "ORD-013",
+        "product_id": "PROD-011",
+        "customer": "AudioWorld",
+        "qty": 800,
+        "produced": 402,
+        "due_day": 8,
+        "completion_day": null,
+        "delay_days": 22,
+        "status": "unfinished",
+        "penalty_usd": 22000.0,
+        "lost_profit_usd": 15920.0,
+        "waste_usd": 16496.07
+      },
+      {
+        "order_id": "ORD-016",
+        "product_id": "PROD-014",
+        "customer": "CoolHomes",
+        "qty": 300,
+        "produced": 60,
+        "due_day": 12,
+        "completion_day": null,
+        "delay_days": 18,
+        "status": "unfinished",
+        "penalty_usd": 21600.0,
+        "lost_profit_usd": 16800.0,
+        "waste_usd": 6177.6
+      },
+      {
+        "order_id": "ORD-017",
+        "product_id": "PROD-015",
+        "customer": "ClimateCo",
+        "qty": 700,
+        "produced": 0,
+        "due_day": 5,
+        "completion_day": null,
+        "delay_days": 25,
+        "status": "unfinished",
+        "penalty_usd": 87500.0,
+        "lost_profit_usd": 66500.0,
+        "waste_usd": 0
+      },
+      {
+        "order_id": "ORD-020",
+        "product_id": "PROD-018",
+        "customer": "KitchenPlus",
+        "qty": 400,
+        "produced": 0,
+        "due_day": 11,
+        "completion_day": null,
+        "delay_days": 19,
+        "status": "unfinished",
+        "penalty_usd": 28500.0,
+        "lost_profit_usd": 34000.0,
+        "waste_usd": 0
+      }
+    ],
+    "daily_production": [
+      {
+        "day": 0,
+        "order_id": "ORD-003",
+        "units": 1500
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-005",
+        "units": 200
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-011",
+        "units": 120
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-014",
+        "units": 150
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-018",
+        "units": 400
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-001",
+        "units": 800
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-015",
+        "units": 200
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-019",
+        "units": 350
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-006",
+        "units": 500
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-007",
+        "units": 300
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-008",
+        "units": 300
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-009",
+        "units": 150
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-010",
+        "units": 250
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-012",
+        "units": 92
+      },
+      {
+        "day": 0,
+        "order_id": "ORD-013",
+        "units": 1
+      },
+      {
+        "day": 2,
+        "order_id": "ORD-003",
+        "units": 666
+      },
+      {
+        "day": 2,
+        "order_id": "ORD-014",
+        "units": 1
+      },
+      {
+        "day": 5,
+        "order_id": "ORD-003",
+        "units": 334
+      },
+      {
+        "day": 5,
+        "order_id": "ORD-005",
+        "units": 200
+      },
+      {
+        "day": 5,
+        "order_id": "ORD-011",
+        "units": 120
+      },
+      {
+        "day": 5,
+        "order_id": "ORD-014",
+        "units": 150
+      },
+      {
+        "day": 5,
+        "order_id": "ORD-018",
+        "units": 400
+      },
+      {
+        "day": 5,
+        "order_id": "ORD-001",
+        "units": 700
+      },
+      {
+        "day": 5,
+        "order_id": "ORD-015",
+        "units": 9
+      },
+      {
+        "day": 6,
+        "order_id": "ORD-005",
+        "units": 200
+      },
+      {
+        "day": 6,
+        "order_id": "ORD-011",
+        "units": 120
+      },
+      {
+        "day": 6,
+        "order_id": "ORD-014",
+        "units": 150
+      },
+      {
+        "day": 6,
+        "order_id": "ORD-018",
+        "units": 400
+      },
+      {
+        "day": 6,
+        "order_id": "ORD-015",
+        "units": 200
+      },
+      {
+        "day": 6,
+        "order_id": "ORD-019",
+        "units": 350
+      },
+      {
+        "day": 6,
+        "order_id": "ORD-002",
+        "units": 800
+      },
+      {
+        "day": 6,
+        "order_id": "ORD-004",
+        "units": 290
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-011",
+        "units": 120
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-014",
+        "units": 149
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-015",
+        "units": 91
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-019",
+        "units": 200
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-002",
+        "units": 200
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-004",
+        "units": 1210
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-006",
+        "units": 400
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-007",
+        "units": 200
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-008",
+        "units": 300
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-009",
+        "units": 150
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-010",
+        "units": 150
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-012",
+        "units": 202
+      },
+      {
+        "day": 8,
+        "order_id": "ORD-013",
+        "units": 1
+      },
+      {
+        "day": 10,
+        "order_id": "ORD-011",
+        "units": 20
+      },
+      {
+        "day": 10,
+        "order_id": "ORD-008",
+        "units": 200
+      },
+      {
+        "day": 10,
+        "order_id": "ORD-012",
+        "units": 300
+      },
+      {
+        "day": 10,
+        "order_id": "ORD-013",
+        "units": 400
+      },
+      {
+        "day": 10,
+        "order_id": "ORD-016",
+        "units": 60
+      }
+    ],
+    "final_stock": {
+      "MAT-001": 5864.1,
+      "MAT-002": 4137.4,
+      "MAT-003": 8810.4,
+      "MAT-004": 40927.0,
+      "MAT-005": 3553.4,
+      "MAT-006": 29138.0,
+      "MAT-007": 3256.0,
+      "MAT-008": 12350.0,
+      "MAT-009": 0.0,
+      "MAT-010": 1311.3,
+      "MAT-011": 6497.2,
+      "MAT-012": 4190.0
+    }
+  },
+  "delta_ai_minus_fcfs": {
+    "total_delay_days": -210,
+    "avg_delay_days": -10.5,
+    "total_cost_usd": -1409710.0,
+    "waste_usd": -327350.2,
+    "profit_earned_usd": 434310.0,
+    "units_fulfilment_pct": 28.3,
+    "on_time_fulfilment_pct": 9.7,
+    "total_economic_cost_usd": -1266310.0
+  }
+}

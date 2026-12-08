@@ -358,8 +358,7 @@ def run_negotiation(material_id: str = "MAT-009", strategy: str = "balanced",
 if __name__ == "__main__":
     material, alert = "MAT-009", None
     if "--from-alert" in sys.argv:          # let Member A's shortage monitor choose the material
-        sys.path.insert(0, str(ROOT / "backend"))
-        from app.services.shortage_monitor import get_material_alerts
+        from engine.shortage_monitor import get_material_alerts
         alert = pick_alert(get_material_alerts())
         if alert is None:
             sys.exit("No CRITICAL or WARNING alert: nothing to recover.")

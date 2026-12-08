@@ -21,7 +21,7 @@ Built for **AI Hackathon 2026: AI for Sustainable Innovation**, Track 2 (Agentic
 
 | Step | What happens | Where in the code |
 |---|---|---|
-| 1. Detect | The shortage monitor flags each material as CRITICAL, WARNING or NORMAL from stock, safety stock, open demand and incoming shipments. | `backend/app/services/shortage_monitor.py`, `engine/crisis_detection.py` |
+| 1. Detect | The shortage monitor flags each material as CRITICAL, WARNING or NORMAL from stock, safety stock, open demand and incoming shipments. | `engine/shortage_monitor.py` |
 | 2. Map impact | A NetworkX dependency graph (30 nodes, 168 edges) links materials to the products that use them. | `engine/build_dependency_graph.py`, `engine/impact_analysis.py` |
 | 3. Propose (round 1) | Four CrewAI agents each propose a plan using their own Python tools, and OR-Tools CP-SAT adds a fifth plan. | `agents/*.py`, `engine/optimizer.py` |
 | 4. Score | Every plan goes through the same scorer: penalties, late and unserved orders, lost profit, supplier cost and safety stock. Plans are ranked by strategy weights. | `shared/scoring.py`, `agents/orchestrator.py` |
@@ -61,7 +61,7 @@ Result with the balanced strategy:
 - The Supplier agent orders from NanoFab (7,000) and SiliconOne (3,200), and avoids the unreliable ChipRush.
 - When SiliconOne is delayed 4 days (event `EVT-02`), the system re-plans and the expected penalty rises to $111,400.
 
-**AI plan compared with first-come-first-served** (30-day production simulation, `evaluation/evaluation.py`):
+**AI plan compared with first-come-first-served** (30-day production simulation, `python -m evaluation.plan_vs_fcfs`):
 
 | Metric | FCFS baseline | PARADOX X plan |
 |---|---|---|
@@ -143,8 +143,10 @@ python -m agents.replanner --timeline --fast  # replay the 8 events, re-scoring 
 
 **5. Evaluate the agents**
 ```bash
-python -m evaluation.agents_eval            # offline, on the saved decision (no LLM calls)
-python -m evaluation.agents_eval --runs 3   # 3 live negotiations: validity, retries, stability
+python -m evaluation.agents_eval            # agents: offline, on the saved decision (no LLM calls)
+python -m evaluation.agents_eval --runs 3   # agents: 3 live negotiations (validity, retries, stability)
+python -m evaluation.plan_vs_fcfs           # chosen plan vs first-come-first-served (30-day simulation)
+python -m evaluation.optimizer_strategies   # the 3 OR-Tools strategies side by side
 ```
 
 **6. Tests**
@@ -170,19 +172,40 @@ python -m pytest -q
 | POST | `/api/v1/decisions/{material_id}/recovery-plan` | Plain-language explanation of a decision |
 | POST | `/api/v1/dashboard/replan/{event_id}` | Re-plan after an event |
 
-The full contract is in `backend/API_CONTRACT.md`.
+The full contract is in `docs/API_CONTRACT.md`.
 
 ## Repository layout
 
 ```
-agents/       CrewAI agents, orchestrator (negotiation), replanner
-shared/       data loader, agent tools, scoring, schemas, LLM config, log, events
-engine/       dependency graph, crisis detection, OR-Tools optimizer, FCFS baseline
-backend/      FastAPI app (app/), tests (tests/), API contract
-frontend/     multi-page dashboard served at /ui/
-data/         synthetic factory workbook + sample decisions
-evaluation/   AI plan compared with the FCFS baseline
-docs/         project documents
+ParadoX/
+├── agents/              AI layer (Member B)
+│   ├── inventory.py, supplier.py, production.py, finance.py   the 4 role agents + their tasks
+│   ├── orchestrator.py  2-round negotiation, plan ranking, Decision Package (+ --from-alert)
+│   └── replanner.py     event-driven replanning
+├── shared/              code used by agents, engine and backend
+│   ├── data.py          reads the workbook once (cached)
+│   ├── tools.py         CrewAI tools the agents call
+│   ├── scoring.py       the one scoring ruler for every plan
+│   ├── schemas.py       Pydantic models (Position, Vote, DecisionPackage)
+│   ├── formatter.py     Formatter agent + self-correcting JSON parsing
+│   ├── llm.py           Groq model per agent size
+│   ├── log.py           conversation log of every meeting
+│   └── events.py        applies disruption events to the data
+├── engine/              data and optimization layer (Member A)
+│   ├── build_dependency_graph.py, impact_analysis.py   NetworkX graph + impact
+│   ├── shortage_monitor.py   alerts (CRITICAL / WARNING / NORMAL)
+│   ├── crisis_detection.py   shipment risks and demand spikes
+│   ├── optimizer.py          OR-Tools CP-SAT allocation
+│   ├── scenario_simulation.py  shipment-delay what-if
+│   ├── baseline/fcfs_strategy.py  first-come-first-served baseline
+│   └── artifacts/            generated graph files
+├── backend/             FastAPI (Member C)
+│   ├── app/main.py, app/api/v1/endpoints/*, app/services/*, app/integrations/engine.py
+│   └── tests/           pytest suite
+├── frontend/            dashboard pages served at /ui/ (Overview, Graph, Inventory, Decisions, Audit)
+├── evaluation/          agents_eval.py, plan_vs_fcfs.py, optimizer_strategies.py + their reports
+├── data/                synthetic factory workbook + saved decisions
+└── docs/                API_CONTRACT.md
 ```
 
 ## Team
